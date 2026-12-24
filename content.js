@@ -9,7 +9,7 @@
      when: "Sunday, 9 am", where: "Name of ground",
      contact: "Name and phone", link: "https://form-link" },
 
-   Icons are named in icons.js. In each section the 1st and 7th
+   Event photos are listed under EVENTS at the end. Icons are named in icons.js. In each section the 1st and 7th
    categories get the large tiles.
 ------------------------------------------------------------------- */
 const SITE = {
@@ -110,6 +110,11 @@ const SITE = {
         { name: "Complete your schooling", about: "Guidance on returning to study." },
         { name: "Return to work", about: "Job guidance after a career break." },
       ]},
+      { id: "schemes", icon: "file-text", name: "Government schemes", about: "Find the benefits meant for you.", activities: [
+        { name: "Scheme information", about: "What is available and who can apply." },
+        { name: "Help with forms", about: "Documents and applications made easier." },
+        { name: "Awareness camps", about: "Information sessions in your village." },
+      ]},
       { id: "health", icon: "activity", name: "Health and nutrition", about: "Care for yourself and your family.", activities: [
         { name: "Health check-up camps", about: "General and women's health screening." },
         { name: "Mother and child care", about: "Pregnancy, infant and nutrition guidance." },
@@ -121,11 +126,6 @@ const SITE = {
         { name: "Legal awareness", about: "Rights at home, at work and in property." },
         { name: "Counselling and support", about: "Confidential help in difficult times." },
         { name: "Helpline information", about: "Important numbers in one place." },
-      ]},
-      { id: "schemes", icon: "file-text", name: "Government schemes", about: "Find the benefits meant for you.", activities: [
-        { name: "Scheme information", about: "What is available and who can apply." },
-        { name: "Help with forms", about: "Documents and applications made easier." },
-        { name: "Awareness camps", about: "Information sessions in your village." },
       ]},
       { id: "culture", icon: "flower-2", name: "Culture and recreation", about: "Time to celebrate, perform and play.", activities: [
         { name: "Fugdi and folk dance", about: "Practise and perform with a group." },
@@ -150,3 +150,35 @@ const FOUNDER = {
       source: "O Heraldo, 25 June 2026", link: "https://www.heraldgoa.in/goa/pedne-vikas-manch-and-sumitra-foundation-organise-free-seed-distribution-drive-in-pernem/479605/" },
   ],
 };
+
+/* Event photos. "show" lists where a photo appears: the first photo listed for
+   a category becomes the picture on its tile. "youth" or "women" alone puts it
+   in that page's Recent events. "float" puts it in the floating group on top.
+   "at" is the part of the picture to keep in view, across and down. */
+const EVENTS = [
+  { photo: "women-programme-crowd", name: "Women's Empowerment programme", about: "Bagayat Hall, Pernem, 21 December 2026",
+    show: ["women", "women-safety", "women-mahila-mandal"], float: ["women"], at: "50% 60%" },
+  { photo: "women-programme-hall", name: "A full hall for women's empowerment", about: "Bagayat Hall, Pernem, 21 December 2026",
+    show: ["women-mahila-mandal", "women"], float: ["women"], at: "40% 70%" },
+  { photo: "bakery-class", name: "Bakery training class opens", about: "Dadachiwadi, Dhargal, December 2026",
+    show: ["women", "women-skills"], float: ["women"], at: "60% 60%" },
+  { photo: "blouse-class", name: "Designer blouse making class", about: "Dhargal, December 2026",
+    show: ["women", "women-skills"], float: ["women"], at: "50% 60%" },
+  { photo: "baking-class", name: "Baking classes begin", about: "With the Sumitra Foundation, Dhargal, December 2026",
+    show: ["women", "women-business", "women-skills"], at: "50% 40%" },
+  { photo: "rangoli", name: "Rangoli at Deepotsav 2026", about: "Hosted by Sakral Arts and Culture",
+    show: ["women", "women-culture", "youth-culture"], at: "30% 100%" },
+
+  { photo: "health-camp", name: "Free medical health check-up camp", about: "December 2026",
+    show: ["youth", "youth-health", "women-health"], float: ["youth"], at: "50% 60%" },
+  { photo: "career-talk", name: "Margdarshak career counselling", about: "Sharada Higher Secondary School, Nagzar, 19 December 2026",
+    show: ["youth", "youth-education"], float: ["youth"], at: "35% 60%" },
+  { photo: "volleyball", name: "Volleyball tournament", about: "Hosted by Nagzar Sports and Cultural Club, December 2026",
+    show: ["youth", "youth-sports"], float: ["youth"], at: "60% 45%" },
+  { photo: "trophies", name: "Trophies for the winners", about: "Nagzar volleyball tournament, December 2026",
+    show: ["youth", "youth-sports"], float: ["youth"], at: "50% 30%" },
+  { photo: "deepotsav-crowd", name: "Deepotsav 2026", about: "Hosted by Sakral Arts and Culture",
+    show: ["youth-culture", "youth", "women-culture"], at: "60% 40%" },
+  { photo: "spectacles-camp", name: "Free spectacles for 171 people", about: "Pethechewada, Korgao, December 2026",
+    show: ["youth", "youth-service", "women", "women-health", "youth-health"], at: "70% 70%" },
+];
