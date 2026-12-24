@@ -10,6 +10,13 @@
 <meta property="og:description" content="Activities, training and support for the youth and women of Pernem, Goa.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://www.pednevikasmanch.com/assets/share.jpg?v=8">
+<script>
+  /* If the server is briefly busy and a file fails to load, try again, at most twice a visit. */
+  addEventListener("error", e => {
+    if (!/^(SCRIPT|LINK)$/.test(e.target.tagName) || !/styles|icons|content|app/.test(e.target.src || e.target.href)) return;
+    try { const n = +sessionStorage.retry || 0; if (n < 2) { sessionStorage.retry = n + 1; setTimeout(() => location.reload(), 800); } } catch {}
+  }, true);
+</script>
 <link rel="icon" href="assets/favicon.png?v=8">
 <link rel="apple-touch-icon" href="assets/touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
