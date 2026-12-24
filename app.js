@@ -47,7 +47,8 @@
 
   const about = () => `<div class="space"></div><div class="bento about">
       <div class="tile portrait"><img src="${esc(P.photo)}" alt="${esc(P.name)}"></div>
-      <div class="tile glass bio"><h1 tabindex="-1">${esc(P.name)}</h1><p class="role">${esc(P.role)}</p><p>${esc(P.about)}</p></div>
+      <div class="tile glass bio"><h1 tabindex="-1">${esc(P.name)}</h1><p class="role">${esc(P.role)}</p><p>${esc(P.about)}</p>
+        <a class="button" href="${esc(P.facebook)}" target="_blank" rel="noopener">Follow on Facebook</a></div>
       ${work()}</div>`;
 
   const draw = moved => {

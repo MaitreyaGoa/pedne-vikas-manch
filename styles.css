@@ -116,6 +116,7 @@ a.tile:active { transform: scale(.98); }
 .about .bio h1 { font-size: clamp(32px, 4vw, 48px); }
 .about .bio p { font-size: 19px; max-width: 52ch; margin-top: 14px; color: var(--ink); }
 .about .bio .role { color: var(--accent); font-weight: 600; margin-top: 8px; }
+.about .bio .button { align-self: flex-start; margin-top: 20px; }
 .space { height: 28px; }
 
 footer { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; padding: 28px var(--side); background: #081029; color: #fff; }
