@@ -195,11 +195,18 @@ export const PHOTOS = START_PHOTOS.map((p, i) => ({ id: p.photo, order: i + 1, n
 /* Government schemes, checked against the official pages linked here on 24 December 2026.
    Amounts and income limits change, so the site sends people to the official page for them. */
 export const SCHEMES = [
-  { id: "griha-aadhar", name: "Griha Aadhar", who: "Homemakers in Goa", about: "Monthly support for married women, widows and divorced women from households within the income limit.", office: "Directorate of Women and Child Development, Goa", link: "https://dwcd.goa.gov.in/", icon: "house" },
-  { id: "laadli-laxmi", name: "Laadli Laxmi", who: "Young women in Goa", about: "Financial support for daughters of Goa from the age of 18, for families within the income limit.", office: "Directorate of Women and Child Development, Goa", link: "https://dwcd.goa.gov.in/", icon: "flower-2" },
+  { id: "griha-aadhar", name: "Griha Aadhar", who: "Homemakers in Goa", about: "Monthly support for married women, widows and divorced women from households within the income limit.", office: "Directorate of Women and Child Development, Goa", link: "https://www.myscheme.gov.in/schemes/gas", icon: "house" },
+  { id: "laadli-laxmi", name: "Laadli Laxmi", who: "Young women in Goa", about: "Financial support for daughters of Goa from the age of 18, for families within the income limit.", office: "Directorate of Women and Child Development, Goa", link: "https://www.goa.gov.in/wp-content/uploads/2021/01/Laadli-Laxmi-Scheme.pdf", icon: "flower-2" },
   { id: "cm-rojgar-yojana", name: "Chief Minister's Rojgar Yojana", who: "People starting a business", about: "Loans to start or grow your own business, for long-term residents of Goa.", office: "EDC Limited, Goa", link: "https://edc-goa.com/chief-ministers-rojgar-yojana/", icon: "briefcase" },
   { id: "dayanand-social-security", name: "Dayanand Social Security Scheme", who: "Senior citizens, single women and people with disabilities", about: "Regular financial help for those who need it most.", office: "Directorate of Social Welfare, Goa", link: "https://socialwelfare.goa.gov.in/dayanand-social-security-scheme-dsss/", icon: "hand-heart" },
-  { id: "bursary", name: "Bursary Scheme", who: "College students in Goa", about: "Help with the cost of higher education for students from families with a low income.", office: "Directorate of Higher Education, Goa", link: "https://bursary.dhe.goa.gov.in/index.php", icon: "graduation-cap" },
+  { id: "bursary", name: "Bursary Scheme", who: "College students in Goa", about: "Help with the cost of higher education for students from families with a low income.", office: "Directorate of Higher Education, Goa", link: "https://dhe.goa.gov.in/resource/getSchemesDetail/165/", icon: "graduation-cap" },
   { id: "matru-vandana", name: "Pradhan Mantri Matru Vandana Yojana", who: "Pregnant women and new mothers", about: "Maternity support paid into the mother's bank account.", office: "Ministry of Women and Child Development, India", link: "https://wcd.gov.in/offerings/pradhan-mantri-matru-vandana-yojana", icon: "heart-pulse" },
   { id: "pm-vishwakarma", name: "PM Vishwakarma", who: "Artisans and craftspeople", about: "Training, tools and loans for people who work with their hands, such as tailors, carpenters and potters.", office: "Government of India", link: "https://pmvishwakarma.gov.in/", icon: "store" },
 ].map((s, i) => ({ order: i + 1, home: true, ...s }));
+
+/* Official pages that stopped opening. Schemes saved in the database with the old address get the new one. */
+export const MOVED = {
+  "griha-aadhar": ["https://dwcd.goa.gov.in/", "https://www.myscheme.gov.in/schemes/gas"],
+  "laadli-laxmi": ["https://dwcd.goa.gov.in/", "https://www.goa.gov.in/wp-content/uploads/2021/01/Laadli-Laxmi-Scheme.pdf"],
+  "bursary": ["https://bursary.dhe.goa.gov.in/index.php", "https://dhe.goa.gov.in/resource/getSchemesDetail/165/"],
+};

@@ -3,7 +3,7 @@
 //   env.admin           { name, first, emails }: the admin's username and first password, and Google addresses that are admins too
 //   env.today()         today's date in Goa, as YYYY-MM-DD
 // A session is { member } for a visitor, or for an admin { staff, pv } (password) or { staff } with an email address (Google).
-import { CATS } from '../content.js';
+import { CATS, MOVED } from '../content.js';
 
 export const GALLERY_LIMIT = 40;
 const PHOTO_BYTES = 1_500_000;
@@ -34,7 +34,8 @@ const KINDS = {
   notice: { fields: { name: text(80), about: text(200), photo, at, link, linkText: text(30), until: date }, need: { name: 'Write a heading.' } },
 };
 
-const row = r => ({ id: r.id, rev: Number(r.rev), ...JSON.parse(r.data) });
+const row = r => { const d = { id: r.id, rev: Number(r.rev), ...JSON.parse(r.data) }, [from, to] = MOVED[d.id] || [];
+  if (from && d.link === from) d.link = to; return d; };
 const photoId = p => (/^\/api\/photo\/([a-z0-9]{16})$/.exec(p || '') || [])[1];
 const usable = (e, today) => !e.hidden && (e.until || e.date) >= today;
 /* Why someone cannot register for an event, or nothing if they can. */

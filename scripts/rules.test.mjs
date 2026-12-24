@@ -96,6 +96,14 @@ test('photos: only real pictures, cleared when replaced, gallery limited', async
   let last; for (let i = 0; i < 29; i++) last = await admin.post('save', { kind: 'photo', fields: { name: 'P' + i, photo: 'assets/events/volleyball.jpg', show: ['youth'] } });
   assert.equal(last.status, 400); assert.match(last.error, /full/);
 });
+test('a scheme saved with an official page that moved shows the new page, other links stay', async () => {
+  const c = new pg.Client(process.env.DATABASE_URL); await c.connect();
+  await c.query(`update items set data = data || '{"link":"https://dwcd.goa.gov.in/"}' where kind = 'scheme' and id in ('griha-aadhar', 'pm-vishwakarma')`); await c.end();
+  const link = Object.fromEntries((await visitor.get('public')).schemes.map(s => [s.id, s.link]));
+  assert.equal(link['griha-aadhar'], 'https://www.myscheme.gov.in/schemes/gas');
+  assert.equal(link['pm-vishwakarma'], 'https://dwcd.goa.gov.in/');
+});
+
 test('deleting an account removes its registrations', async () => {
   const { item } = await admin.post('save', match()), m = await member('gone'); await m.post('register', { event: item.id, ...who });
   await m.post('forget'); assert.equal((await admin.get('regs?event=' + item.id)).regs.length, 0); assert.equal((await m.get('me')).who, null);
