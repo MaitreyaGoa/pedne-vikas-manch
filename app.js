@@ -1,49 +1,68 @@
-/* Draws the pages from content.js. Addresses look like #youth and #youth-sports. */
+/* Draws the pages from content.js. Addresses look like #youth, #youth-sports and #about. */
 {
   const view = document.getElementById("view");
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-  const figure = `<svg viewBox="0 0 200 220" fill="currentColor" aria-hidden="true"><circle cx="100" cy="46" r="26"/><path d="M4 30C42 58 76 84 100 118 124 84 158 58 196 30 176 82 138 112 124 220H76C62 112 24 82 4 30Z"/></svg>`;
+  const icon = (name, cls = "") => `<svg class="icon ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ""}</svg>`;
+  const go = icon("arrow-right", "go");
+  const P = PRESIDENT;
 
-  const door = key => `<a class="door ${key}" href="#${key}">${figure}
-    <strong>${esc(SITE[key].name)}</strong><span>${esc(SITE[key].intro)}</span><b>Enter</b></a>`;
+  const work = () => P.work.map(w => `<a class="tile glass work" href="${esc(w.link)}" target="_blank" rel="noopener">${icon(w.icon)}
+    <div><h2>${esc(w.name)}</h2><p>${esc(w.about)}</p><p class="source">${esc(w.source)}</p></div></a>`).join("");
 
-  const home = () => `<section class="hero">
-      <img src="assets/logo.png" alt="Pedne Vikas Manch logo" width="640" height="640">
-      <h1 tabindex="-1">Pedne Vikas Manch</h1><p>Choose where you would like to go.</p>
-    </section><section class="doors" aria-label="Sections">${door("youth")}${door("women")}</section>`;
+  const door = key => `<a class="tile deep" style="--deep: var(--${key})" href="#${key}">${icon(key === "youth" ? "trophy" : "users")}
+    <div class="end"><div><h2>${esc(SITE[key].name)}</h2><p>${esc(SITE[key].intro)}</p></div>${go}</div></a>`;
 
-  const section = key => `<div class="${key}"><div class="head">
-      <a class="back" href="#home">Back to home</a>
-      <h1 tabindex="-1">${esc(SITE[key].name)}</h1><p>${esc(SITE[key].intro)}</p></div>
-    <div class="grid">${SITE[key].categories.map(c => `<a class="tile" href="#${key}-${c.id}">
-      <h2>${esc(c.name)}</h2><p>${esc(c.about)}</p>
-      <ul>${c.activities.slice(0, 3).map(a => `<li>${esc(a.name)}</li>`).join("")}</ul>
-      <b>${c.activities.length > 3 ? `See all ${c.activities.length} activities` : "See activities"}</b></a>`).join("")}</div></div>`;
+  const home = () => `<div class="lead"><h1 tabindex="-1">Pedne Vikas Manch</h1>
+      <p>Programmes for the youth and women of Pernem, Goa.</p></div>
+    <div class="bento home">${door("youth")}${door("women")}
+      <a class="tile portrait" href="#about"><img src="${esc(P.photo)}" alt="${esc(P.name)}">
+        <div class="glass end"><div><h2>${esc(P.name)}</h2><p>President</p></div>${go}</div></a>
+      ${work()}</div>`;
+
+  const tile = (key, c, i) => {
+    const n = i % 8, size = n === 0 || n === 6 ? "big deep" : n === 1 || n === 7 ? "wide glass" : "small glass";
+    const list = n === 0 || n === 6 ? `<ul>${c.activities.slice(0, 4).map(a => `<li>${esc(a.name)}</li>`).join("")}</ul>` : "";
+    return `<a class="tile ${size}" href="#${key}-${c.id}">${icon(c.icon)}
+      <div><h2>${esc(c.name)}</h2><p>${esc(c.about)}</p>${list}</div></a>`;
+  };
+
+  const section = key => `<div class="lead"><h1 tabindex="-1">${esc(SITE[key].name)}</h1><p>${esc(SITE[key].intro)}</p>
+      <a class="lede glass" href="#about"><img src="${esc(P.photo)}" alt=""><span><small>Programme run by</small>${esc(P.name)}</span></a></div>
+    <div class="bento section">${SITE[key].categories.map((c, i) => tile(key, c, i)).join("")}</div>`;
 
   const details = a => {
     const rows = [["When", a.when], ["Where", a.where], ["Contact", a.contact]].filter(r => r[1]);
-    const link = /^https?:\/\//.test(a.link || "") ? `<a class="go" href="${esc(a.link)}">Register</a>` : "";
-    if (!rows.length && !link) return `<p class="soon">Details coming soon</p>`;
-    return (rows.length ? `<dl>${rows.map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>` : "") + link;
+    return (rows.length ? `<dl>${rows.map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>` : "")
+      + (/^https?:\/\//.test(a.link || "") ? `<a class="button" href="${esc(a.link)}">Register</a>` : "");
   };
 
-  const category = (key, cat) => `<div class="${key}"><div class="head">
-      <a class="back" href="#${key}">Back to ${esc(SITE[key].name)}</a>
-      <h1 tabindex="-1">${esc(cat.name)}</h1><p>${esc(cat.about)}</p></div>
-    <ul class="list">${cat.activities.map(a => `<li><h2>${esc(a.name)}</h2><p>${esc(a.about)}</p>${details(a)}</li>`).join("")}</ul>
-    <div class="more"><h2>More in ${esc(SITE[key].name)}</h2><div>${SITE[key].categories.filter(c => c !== cat)
-      .map(c => `<a href="#${key}-${c.id}">${esc(c.name)}</a>`).join("")}</div></div></div>`;
+  const category = (key, cat) => {
+    const dated = cat.activities.some(a => a.when || a.where || a.contact || a.link);
+    return `<div class="lead"><a class="back" href="#${key}">${icon("arrow-left")}${esc(SITE[key].name)}</a>
+      <h1 tabindex="-1">${esc(cat.name)}</h1><p>${esc(cat.about)}${dated ? "" : " Dates and venues will be announced here."}</p></div>
+    <div class="panel glass"><ul>${cat.activities.map(a => `<li><h3>${esc(a.name)}</h3><p>${esc(a.about)}</p>${details(a)}</li>`).join("")}</ul></div>
+    <nav class="more" aria-label="More in ${esc(SITE[key].name)}">${SITE[key].categories.filter(c => c !== cat)
+      .map(c => `<a class="glass" href="#${key}-${c.id}">${esc(c.name)}</a>`).join("")}</nav>`;
+  };
 
-  const show = moved => {
+  const about = () => `<div class="space"></div><div class="bento about">
+      <div class="tile portrait"><img src="${esc(P.photo)}" alt="${esc(P.name)}"></div>
+      <div class="tile glass bio"><h1 tabindex="-1">${esc(P.name)}</h1><p class="role">${esc(P.role)}</p><p>${esc(P.about)}</p></div>
+      ${work()}</div>`;
+
+  const draw = moved => {
     const hash = location.hash.slice(1);
     const key = Object.keys(SITE).find(k => hash === k || hash.startsWith(k + "-"));
     const cat = key && SITE[key].categories.find(c => hash === `${key}-${c.id}`);
-    view.innerHTML = cat ? category(key, cat) : key ? section(key) : home();
-    document.title = (cat ? cat.name + " | " : key ? SITE[key].name + " | " : "") + "Pedne Vikas Manch";
+    const isAbout = hash === "about";
+    document.documentElement.dataset.mood = key || "home";
+    view.innerHTML = cat ? category(key, cat) : key ? section(key) : isAbout ? about() : home();
+    document.title = (cat ? cat.name + " | " : key ? SITE[key].name + " | " : isAbout ? P.name + " | " : "") + "Pedne Vikas Manch";
+    document.querySelector("meta[name=theme-color]").content = getComputedStyle(document.documentElement).getPropertyValue("--s1").trim();
     document.querySelectorAll("[data-nav]").forEach(a =>
-      a.dataset.nav === key ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
+      a.dataset.nav === (key || hash) ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
     if (moved) { scrollTo(0, 0); view.querySelector("h1").focus({ preventScroll: true }); }
   };
-  addEventListener("hashchange", () => show(true));
-  show(false);
+  addEventListener("hashchange", () => document.startViewTransition ? document.startViewTransition(() => draw(true)) : draw(true));
+  draw(false);
 }

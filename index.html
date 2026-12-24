@@ -1,29 +1,57 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-mood="home">
 <head>
 <meta charset="utf-8">
 <title>Pedne Vikas Manch</title>
-<meta name="claude:search" content="Community website for Pedne Vikas Manch with two sections, Youth Connect and Women Connect. Visitors choose a section, then a category, and see the activities in it. Clean white layout with blue, green and orange taken from the logo.">
-<meta name="description" content="Pedne Vikas Manch: activities, training and support for the youth and women of Pernem, Goa.">
+<meta name="description" content="Activities, training and support for the youth and women of Pernem, Goa. Led by Dr Sanjay Korgaonkar.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b2a6b">
+<meta property="og:title" content="Pedne Vikas Manch">
+<meta property="og:description" content="Activities, training and support for the youth and women of Pernem, Goa.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://maitreyagoa.github.io/pedne-vikas-manch/assets/share.jpg">
 <link rel="icon" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Mukta:wght@500;700&display=swap">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header class="top">
-  <a class="brand" href="#home"><img src="assets/logo.png" alt="" width="48" height="48"><span>Pedne Vikas Manch</span></a>
+<!-- The landscape behind every page. Its light changes with the section: see data-mood in styles.css. -->
+<svg class="scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop class="s1"/><stop class="s2" offset=".3"/><stop class="s3" offset=".62"/></linearGradient>
+    <radialGradient id="glow"><stop class="sun" stop-opacity=".6"/><stop class="sun" offset=".35" stop-opacity=".24"/><stop class="sun" offset=".7" stop-opacity=".05"/><stop class="sun" offset="1" stop-opacity="0"/></radialGradient>
+    <linearGradient id="water" x2="0" y2="1"><stop class="s3"/><stop class="s2" offset="1"/></linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <circle cx="1110" cy="250" r="420" fill="url(#glow)"/><circle class="disc" cx="1110" cy="250" r="58"/>
+  <path class="h1" d="M0 520C180 430 330 470 520 500 700 420 860 400 1040 470 1220 400 1400 420 1600 480V1000H0Z"/>
+  <path class="h2" d="M0 610C220 530 420 560 640 600 860 540 1080 540 1280 590 1400 560 1500 560 1600 580V1000H0Z"/>
+  <path fill="url(#water)" d="M700 640C900 640 1000 670 900 720 760 780 560 830 420 1000H1240C1200 870 1010 800 1070 730 1120 680 1000 640 700 640Z"/>
+  <path class="h3" d="M0 690C260 650 520 660 760 690 880 720 620 800 440 1000H0Z"/>
+  <path class="h3" d="M1600 660C1400 650 1180 670 1080 730 1020 800 1200 870 1250 1000H1600Z"/>
+  <g class="h4">
+    <path d="M1392 1000C1412 760 1430 520 1482 262L1494 264C1456 520 1444 760 1436 1000Z"/>
+    <path d="M1488 262C1440 190 1372 178 1316 216 1380 214 1436 228 1488 262ZM1488 262C1420 240 1356 268 1328 330 1376 290 1430 270 1488 262ZM1488 262C1474 176 1510 122 1574 112 1536 152 1508 200 1488 262ZM1488 262C1530 204 1588 200 1640 236 1588 234 1536 240 1488 262ZM1488 262C1552 256 1600 292 1612 352 1574 312 1536 284 1488 262ZM1488 262C1450 292 1428 340 1436 396 1452 344 1470 304 1488 262ZM1488 262C1520 300 1536 344 1526 396 1514 346 1504 304 1488 262ZM1488 262C1462 200 1420 142 1384 122 1444 128 1484 190 1488 262Z"/>
+    <path d="M0 900C300 850 520 880 640 1000H0ZM1600 860C1420 850 1260 900 1180 1000H1600Z"/>
+  </g>
+</svg>
+<header class="bar glass">
+  <a class="brand" href="#home"><img src="assets/favicon.png" alt="" width="40" height="40"><span>Pedne Vikas Manch</span></a>
   <nav aria-label="Main">
     <a href="#youth" data-nav="youth">Youth</a>
     <a href="#women" data-nav="women">Women</a>
+    <a href="#about" data-nav="about">About</a>
   </nav>
 </header>
 <main id="view"><noscript>Please turn on JavaScript to see this website.</noscript></main>
 <footer>
-  <p lang="mr">पेडणे विकास मंच<br><span>एकता, विकास, सेवा</span></p>
-  <p>Contact details will be added here.</p>
+  <img src="assets/logo.png" alt="Pedne Vikas Manch logo" width="84" height="84" loading="lazy">
+  <p><strong>Pedne Vikas Manch</strong><br><span lang="mr">एकता, विकास, सेवा</span></p>
+  <p>President<br><a href="#about">Dr Sanjay Korgaonkar</a></p>
 </footer>
+<script src="icons.js"></script>
 <script src="content.js"></script>
 <script src="app.js"></script>
 </body>
