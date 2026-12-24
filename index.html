@@ -5,16 +5,17 @@
 <title>Pedne Vikas Manch</title>
 <meta name="description" content="Activities, training and support for the youth and women of Pernem, Goa. Led by Dr Sanjay Korgaokar.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b2a6b">
+<meta name="theme-color" content="#06267d">
 <meta property="og:title" content="Pedne Vikas Manch">
 <meta property="og:description" content="Activities, training and support for the youth and women of Pernem, Goa.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://www.pednevikasmanch.com/assets/share.jpg?v=7">
-<link rel="icon" href="assets/favicon.png">
+<meta property="og:image" content="https://www.pednevikasmanch.com/assets/share.jpg?v=8">
+<link rel="icon" href="assets/favicon.png?v=8">
+<link rel="apple-touch-icon" href="assets/touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Mukta:wght@500;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=7">
+<link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
 <!-- The landscape behind every page. Its light changes with the section: see data-mood in styles.css. -->
@@ -38,8 +39,9 @@
   </g>
 </svg>
 <header class="bar glass">
-  <a class="brand" href="#home"><img src="assets/favicon.png" alt="" width="40" height="40"><span>Pedne Vikas Manch</span></a>
+  <a class="brand" href="#home" aria-label="Home"><img src="assets/pedne-vikas-manch.webp" alt="" width="372" height="400"><img src="assets/sumitra-foundation.webp" alt="" width="442" height="400"></a>
   <nav aria-label="Main">
+    <a href="#home" data-nav="home">Home</a>
     <a href="#youth" data-nav="youth">Youth</a>
     <a href="#women" data-nav="women">Women</a>
     <a href="#about" data-nav="about">About</a>
@@ -52,18 +54,30 @@
   <a href="#about" data-nav="about" data-icon="user-round">About</a>
 </nav>
 <main id="view"><noscript>Please turn on JavaScript to see this website.</noscript></main>
-<footer>
-  <img src="assets/logo.png" alt="Pedne Vikas Manch logo" width="84" height="84" loading="lazy">
-  <p><strong>Pedne Vikas Manch</strong><br><span lang="mr">एकता, विकास, सेवा</span></p>
-  <p>Founder<br><a href="#about">Dr Sanjay Korgaokar</a><br><a href="https://www.facebook.com/DrSanjayKorgaokar" target="_blank" rel="noopener">Facebook</a></p>
+<footer class="glass">
+  <div class="logos"><img src="assets/pedne-vikas-manch.webp" alt="Pedne Vikas Manch" width="372" height="400"><img src="assets/sumitra-foundation.webp" alt="Sumitra Foundation" width="442" height="400"></div>
+  <nav aria-label="Footer"><a href="#youth">Youth Connect</a><a href="#women">Women Connect</a><a href="#about">Dr Sanjay Korgaokar</a><a href="https://www.facebook.com/DrSanjayKorgaokar" target="_blank" rel="noopener">Facebook</a></nav>
 </footer>
 <dialog class="viewer" aria-label="Event photo">
   <button class="close" aria-label="Close"></button>
   <img alt=""><p><strong></strong><span></span></p>
   <button class="prev" aria-label="Previous photo"></button><button class="next" aria-label="Next photo"></button>
 </dialog>
-<script src="icons.js?v=7"></script>
-<script src="content.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<dialog class="sheet" aria-labelledby="apply-title">
+  <form>
+    <div class="head"><h2 id="apply-title">Apply</h2><button type="button" class="close" aria-label="Close"></button></div>
+    <p class="for"></p>
+    <label>Full name<input name="name" autocomplete="name" required maxlength="80"></label>
+    <label>Village<input name="village" autocomplete="address-level2" required maxlength="60"></label>
+    <label>Mobile number<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required pattern="[0-9+ ]{10,16}" title="Enter at least 10 digits"></label>
+    <button class="button">Continue in WhatsApp</button>
+    <p class="note">WhatsApp opens with your details filled in. Press send there to finish.</p>
+  </form>
+  <div class="ask" hidden><h2>Discard your application?</h2><p>The details you typed will be cleared.</p>
+    <button type="button" class="button keep">Keep editing</button><button type="button" class="plain discard">Discard</button></div>
+</dialog>
+<script src="icons.js?v=8"></script>
+<script src="content.js?v=8"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>

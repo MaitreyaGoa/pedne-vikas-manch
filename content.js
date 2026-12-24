@@ -14,6 +14,11 @@
    Event photos are listed under EVENTS at the end. Icons are named in icons.js. In each section the 1st and 7th
    categories get the large tiles.
 ------------------------------------------------------------------- */
+/* Where applications go. Put a WhatsApp number here, with country code and no
+   spaces, such as "91XXXXXXXXXX". An Apply button then appears on every activity
+   that has no link of its own. While this is empty there are no Apply buttons. */
+const APPLY = { whatsapp: "" };
+
 const SITE = {
   youth: {
     name: "Youth Connect",
@@ -154,17 +159,17 @@ const FOUNDER = {
   ],
 };
 
-/* Event photos. "show" lists where a photo appears: the first photo listed for
+/* Event photos. "home" in "float" shows it on the home page of larger screens. "show" lists where a photo appears: the first photo listed for
    a category becomes the picture on its tile. "youth" or "women" alone puts it
    in that page's Recent events. "float" puts it in the floating group on top.
    "at" is the part of the picture to keep in view, across and down. */
 const EVENTS = [
   { photo: "women-programme-crowd", name: "Women's Empowerment programme", about: "Bagayat Hall, Pernem, 21 December 2026",
-    show: ["women", "women-safety", "women-mahila-mandal"], float: ["women"], at: "50% 60%" },
+    show: ["women", "women-safety", "women-mahila-mandal"], float: ["home", "women"], at: "50% 60%" },
   { photo: "women-programme-hall", name: "A full hall for women's empowerment", about: "Bagayat Hall, Pernem, 21 December 2026",
     show: ["women-mahila-mandal", "women"], float: ["women"], at: "40% 70%" },
   { photo: "bakery-class", name: "Bakery training class opens", about: "Dadachiwadi, Dhargal, December 2026",
-    show: ["women", "women-skills"], float: ["women"], at: "60% 60%" },
+    show: ["women", "women-skills"], float: ["home", "women"], at: "60% 60%" },
   { photo: "blouse-class", name: "Designer blouse making class", about: "Dhargal, December 2026",
     show: ["women", "women-skills"], float: ["women"], at: "50% 60%" },
   { photo: "baking-class", name: "Baking classes begin", about: "With the Sumitra Foundation, Dhargal, December 2026",
@@ -173,9 +178,9 @@ const EVENTS = [
     show: ["women", "women-culture", "youth-culture"], at: "30% 100%" },
 
   { photo: "health-camp", name: "Free medical health check-up camp", about: "December 2026",
-    show: ["youth", "youth-health", "women-health"], float: ["youth"], at: "50% 60%" },
+    show: ["youth", "youth-health", "women-health"], float: ["home", "youth"], at: "50% 60%" },
   { photo: "career-talk", name: "Margdarshak career counselling", about: "Sharada Higher Secondary School, Nagzar, 19 December 2026",
-    show: ["youth", "youth-education"], float: ["youth"], at: "35% 60%" },
+    show: ["youth", "youth-education"], float: ["home", "youth"], at: "35% 60%" },
   { photo: "volleyball", name: "Volleyball tournament", about: "Hosted by Nagzar Sports and Cultural Club, December 2026",
     show: ["youth", "youth-sports"], float: ["youth"], at: "60% 45%" },
   { photo: "trophies", name: "Trophies for the winners", about: "Nagzar volleyball tournament, December 2026",
