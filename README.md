@@ -7,3 +7,5 @@ A plain website with no build step, served by GitHub Pages from the `main` branc
 - `index.html`: background landscape, top bar and footer.
 - `icons.js`: line icons.
 - `app.js`: draws the pages; no need to change it for content.
+
+After changing a `.css` or `.js` file, raise its `?v=` number in `index.html`. Otherwise returning visitors may see the old copy for a while.
