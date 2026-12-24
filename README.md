@@ -2,7 +2,7 @@
 
 A plain website with no build step, served by GitHub Pages from the `main` branch.
 
-- `content.js`: all sections, categories, activities and the president's profile. Add dates, venues and contacts here.
+- `content.js`: all sections, categories, activities and the founder's profile. Add dates, venues and contacts here.
 - `styles.css`: colours are at the top.
 - `index.html`: background landscape, top bar and footer.
 - `icons.js`: line icons.

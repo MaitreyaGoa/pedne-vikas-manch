@@ -4,7 +4,7 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const icon = (name, cls = "") => `<svg class="icon ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ""}</svg>`;
   const go = icon("arrow-right", "go");
-  const P = PRESIDENT;
+  const P = FOUNDER;
 
   const work = () => P.work.map(w => `<a class="tile glass work" href="${esc(w.link)}" target="_blank" rel="noopener">${icon(w.icon)}
     <div><h2>${esc(w.name)}</h2><p>${esc(w.about)}</p><p class="source">${esc(w.source)}</p></div></a>`).join("");
@@ -16,7 +16,7 @@
       <p>Programmes for the youth and women of Pernem, Goa.</p></div>
     <div class="bento home">${door("youth")}${door("women")}
       <a class="tile portrait" href="#about"><img src="${esc(P.photo)}" alt="${esc(P.name)}">
-        <div class="glass end"><div><h2>${esc(P.name)}</h2><p>President</p></div>${go}</div></a>
+        <div class="glass end"><div><h2>${esc(P.name)}</h2><p>Founder</p></div>${go}</div></a>
       ${work()}</div>`;
 
   const tile = (key, c, i) => {

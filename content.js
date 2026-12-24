@@ -137,12 +137,12 @@ const SITE = {
   },
 };
 
-const PRESIDENT = {
+const FOUNDER = {
   name: "Dr Sanjay Korgaokar",
-  role: "Founder and President, Pedne Vikas Manch",
+  role: "Founder, Pedne Vikas Manch",
   photo: "assets/dr-sanjay-korgaokar.jpg",
   facebook: "https://www.facebook.com/DrSanjayKorgaokar",
-  about: "A doctor and social worker from Pernem, Dr Korgaokar leads the Manch and its programmes for youth and women, and has served as Medical Officer at the Goa Medical College Blood Bank.",
+  about: "A social worker from Pernem and a doctor at Goa Medical College, Bambolim, Dr Korgaokar leads the Manch and its programmes for youth and women.",
   work: [
     { icon: "hard-hat", name: "Free helmets for riders", about: "Given to motorcycle professionals in Pernem to promote road safety.",
       source: "O Heraldo, 4 June 2026", link: "https://www.heraldgoa.in/goa/free-helmets-distributed-to-motorcycle-professionals-in-pernem-to-promote-road-safety/477220/" },
