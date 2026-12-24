@@ -1,25 +1,15 @@
 /* ------------------------------------------------------------------
-   ALL THE TEXT OF THE WEBSITE'S SECTIONS LIVES IN THIS FILE.
+   The fixed parts of the website, and the content it starts with.
 
-   To rename a section, change its "name".
-   To add an activity, copy one { ... } line and change the words.
-   To add details to an activity, fill in any of these on its line:
+   SITE holds the two sections and their categories. PROGRAMMES, SCHEMES and
+   PHOTOS are copied into the database the first time the server runs. After
+   that, change them in the admin screens (/admin.html), not here. MATERIAL is the
+   exception: it always comes from this file. The website falls back to this file when the server cannot be reached.
 
-   { name: "Cricket matches", about: "Local matches.",
-     when: "Sunday, 9 am", where: "Name of ground",
-     contact: "Name and phone", link: "https://form-link" },
-
-   The link button says "Register" unless you add linkText: "Other words".
-
-   Event photos are listed under EVENTS at the end. Icons are named in icons.js. In each section the 1st and 7th
-   categories get the large tiles.
+   Icons are named in icons.js. In each section the 1st and 7th categories get
+   the large tiles.
 ------------------------------------------------------------------- */
-/* Where applications go. Put a WhatsApp number here, with country code and no
-   spaces, such as "91XXXXXXXXXX". An Apply button then appears on every activity
-   that has no link of its own. While this is empty there are no Apply buttons. */
-const APPLY = { whatsapp: "" };
-
-const SITE = {
+export const SITE = {
   youth: {
     name: "Youth Connect",
     intro: "Studies, sport, work and service for the young people of Pernem.",
@@ -145,7 +135,7 @@ const SITE = {
   },
 };
 
-const FOUNDER = {
+export const FOUNDER = {
   name: "Dr Sanjay Korgaokar",
   role: "Founder, Pedne Vikas Manch",
   photo: "assets/dr-sanjay-korgaokar.jpg",
@@ -159,11 +149,9 @@ const FOUNDER = {
   ],
 };
 
-/* Event photos. "home" in "float" shows it on the home page of larger screens. "show" lists where a photo appears: the first photo listed for
-   a category becomes the picture on its tile. "youth" or "women" alone puts it
-   in that page's Recent events. "float" puts it in the floating group on top.
-   "at" is the part of the picture to keep in view, across and down. */
-const EVENTS = [
+/* Photos from Dr Korgaokar's public Facebook page. "show" lists where a photo appears, "float" puts it in the
+   floating group at the top of that page, and "at" is the part of the picture to keep in view. */
+const START_PHOTOS = [
   { photo: "women-programme-crowd", name: "Women's Empowerment programme", about: "Bagayat Hall, Pernem, 21 December 2026",
     show: ["women", "women-safety", "women-mahila-mandal"], float: ["home", "women"], at: "50% 60%" },
   { photo: "women-programme-hall", name: "A full hall for women's empowerment", about: "Bagayat Hall, Pernem, 21 December 2026",
@@ -190,3 +178,28 @@ const EVENTS = [
   { photo: "spectacles-camp", name: "Free spectacles for 171 people", about: "Pethechewada, Korgao, December 2026",
     show: ["youth", "youth-service", "women", "women-health", "youth-health"], at: "70% 70%" },
 ];
+
+/* Study material and tests. These are added here, not in the admin screens. Copy a { ... } line, change the words,
+   and give a link to a page or to a file placed in the "material" folder, such as "material/maths-test-1.pdf". */
+export const MATERIAL = [
+  { name: "Mock tests and study material", about: "For GSSC, GPSC, Goa Police and teacher exams, on Excel Goa.", link: "https://www.goassc.com/" },
+];
+
+export const CATS = Object.entries(SITE).flatMap(([key, s]) => s.categories.map(c => ({ id: `${key}-${c.id}`, section: key, name: c.name, icon: c.icon })));
+
+export const PROGRAMMES = Object.entries(SITE).flatMap(([key, s]) => s.categories.flatMap(c =>
+  c.activities.map((a, i) => ({ id: `${key}-${c.id}-${i + 1}`, cat: `${key}-${c.id}`, order: i + 1, ...a }))));
+
+export const PHOTOS = START_PHOTOS.map((p, i) => ({ id: p.photo, order: i + 1, name: p.name, about: p.about, photo: `assets/events/${p.photo}.jpg`, show: p.show, top: p.float || [], at: p.at }));
+
+/* Government schemes, checked against the official pages linked here on 24 December 2026.
+   Amounts and income limits change, so the site sends people to the official page for them. */
+export const SCHEMES = [
+  { id: "griha-aadhar", name: "Griha Aadhar", who: "Homemakers in Goa", about: "Monthly support for married women, widows and divorced women from households within the income limit.", office: "Directorate of Women and Child Development, Goa", link: "https://dwcd.goa.gov.in/", icon: "house" },
+  { id: "laadli-laxmi", name: "Laadli Laxmi", who: "Young women in Goa", about: "Financial support for daughters of Goa from the age of 18, for families within the income limit.", office: "Directorate of Women and Child Development, Goa", link: "https://dwcd.goa.gov.in/", icon: "flower-2" },
+  { id: "cm-rojgar-yojana", name: "Chief Minister's Rojgar Yojana", who: "People starting a business", about: "Loans to start or grow your own business, for long-term residents of Goa.", office: "EDC Limited, Goa", link: "https://edc-goa.com/chief-ministers-rojgar-yojana/", icon: "briefcase" },
+  { id: "dayanand-social-security", name: "Dayanand Social Security Scheme", who: "Senior citizens, single women and people with disabilities", about: "Regular financial help for those who need it most.", office: "Directorate of Social Welfare, Goa", link: "https://socialwelfare.goa.gov.in/dayanand-social-security-scheme-dsss/", icon: "hand-heart" },
+  { id: "bursary", name: "Bursary Scheme", who: "College students in Goa", about: "Help with the cost of higher education for students from families with a low income.", office: "Directorate of Higher Education, Goa", link: "https://bursary.dhe.goa.gov.in/index.php", icon: "graduation-cap" },
+  { id: "matru-vandana", name: "Pradhan Mantri Matru Vandana Yojana", who: "Pregnant women and new mothers", about: "Maternity support paid into the mother's bank account.", office: "Ministry of Women and Child Development, India", link: "https://wcd.gov.in/offerings/pradhan-mantri-matru-vandana-yojana", icon: "heart-pulse" },
+  { id: "pm-vishwakarma", name: "PM Vishwakarma", who: "Artisans and craftspeople", about: "Training, tools and loans for people who work with their hands, such as tailors, carpenters and potters.", office: "Government of India", link: "https://pmvishwakarma.gov.in/", icon: "store" },
+].map((s, i) => ({ order: i + 1, home: true, ...s }));

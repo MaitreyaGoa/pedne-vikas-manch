@@ -9,20 +9,21 @@
 <meta property="og:title" content="Pedne Vikas Manch">
 <meta property="og:description" content="Activities, training and support for the youth and women of Pernem, Goa.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://www.pednevikasmanch.com/assets/share.jpg?v=8">
+<meta property="og:image" content="https://www.pednevikasmanch.com/assets/share.jpg?v=9">
 <script>
   /* If the server is briefly busy and a file fails to load, try again, at most twice a visit. */
   addEventListener("error", e => {
-    if (!/^(SCRIPT|LINK)$/.test(e.target.tagName) || !/styles|icons|content|app/.test(e.target.src || e.target.href)) return;
+    if (!/^(SCRIPT|LINK)$/.test(e.target.tagName) || !/styles|app/.test(e.target.src || e.target.href)) return;
     try { const n = +sessionStorage.retry || 0; if (n < 2) { sessionStorage.retry = n + 1; setTimeout(() => location.reload(), 800); } } catch {}
   }, true);
 </script>
-<link rel="icon" href="assets/favicon.png?v=8">
+<link rel="icon" href="assets/favicon.png?v=9">
+<link rel="manifest" href="app.webmanifest">
 <link rel="apple-touch-icon" href="assets/touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Mukta:wght@500;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=8">
+<link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
 <!-- The landscape behind every page. Its light changes with the section: see data-mood in styles.css. -->
@@ -51,40 +52,30 @@
     <a href="#home" data-nav="home">Home</a>
     <a href="#youth" data-nav="youth">Youth</a>
     <a href="#women" data-nav="women">Women</a>
+    <a href="#events" data-nav="events">Events</a>
+    <a href="#schemes" data-nav="schemes">Schemes</a>
     <a href="#about" data-nav="about">About</a>
+    <a class="mine" href="#me" data-nav="me">My account</a>
   </nav>
 </header>
 <nav class="tabs glass" aria-label="Sections">
   <a href="#home" data-nav="home" data-icon="house">Home</a>
   <a href="#youth" data-nav="youth" data-icon="trophy">Youth</a>
   <a href="#women" data-nav="women" data-icon="users">Women</a>
-  <a href="#about" data-nav="about" data-icon="user-round">About</a>
+  <a href="#events" data-nav="events" data-icon="calendar-days">Events</a>
+  <a class="mine" href="#me" data-nav="me" data-icon="circle-user-round">Me</a>
 </nav>
-<main id="view"><noscript>Please turn on JavaScript to see this website.</noscript></main>
+<main id="view" aria-busy="true"><div class="wait"></div><noscript>Please turn on JavaScript to see this website.</noscript></main>
 <footer class="glass">
   <div class="logos"><img src="assets/pedne-vikas-manch.webp" alt="Pedne Vikas Manch" width="372" height="400"><img src="assets/sumitra-foundation.webp" alt="Sumitra Foundation" width="442" height="400"></div>
-  <nav aria-label="Footer"><a href="#youth">Youth Connect</a><a href="#women">Women Connect</a><a href="#about">Dr Sanjay Korgaokar</a><a href="https://www.facebook.com/DrSanjayKorgaokar" target="_blank" rel="noopener">Facebook</a></nav>
+  <nav aria-label="Footer"><a href="#schemes">Benefit schemes</a><a href="#about">Dr Sanjay Korgaokar</a><a href="https://www.facebook.com/DrSanjayKorgaokar" target="_blank" rel="noopener">Facebook</a><a href="privacy.html">Privacy</a></nav>
 </footer>
 <dialog class="viewer" aria-label="Event photo">
   <button class="close" aria-label="Close"></button>
   <img alt=""><p><strong></strong><span></span></p>
   <button class="prev" aria-label="Previous photo"></button><button class="next" aria-label="Next photo"></button>
 </dialog>
-<dialog class="sheet" aria-labelledby="apply-title">
-  <form>
-    <div class="head"><h2 id="apply-title">Apply</h2><button type="button" class="close" aria-label="Close"></button></div>
-    <p class="for"></p>
-    <label>Full name<input name="name" autocomplete="name" required maxlength="80"></label>
-    <label>Village<input name="village" autocomplete="address-level2" required maxlength="60"></label>
-    <label>Mobile number<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required pattern="[0-9+ ]{10,16}" title="Enter at least 10 digits"></label>
-    <button class="button">Continue in WhatsApp</button>
-    <p class="note">WhatsApp opens with your details filled in. Press send there to finish.</p>
-  </form>
-  <div class="ask" hidden><h2>Discard your application?</h2><p>The details you typed will be cleared.</p>
-    <button type="button" class="button keep">Keep editing</button><button type="button" class="plain discard">Discard</button></div>
-</dialog>
-<script src="icons.js?v=8"></script>
-<script src="content.js?v=8"></script>
-<script src="app.js?v=8"></script>
+<dialog class="sheet" aria-label="Registration"></dialog>
+<script type="module" src="app.js?v=9"></script>
 </body>
 </html>
