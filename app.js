@@ -52,11 +52,11 @@
   const details = a => {
     const rows = [["When", a.when], ["Where", a.where], ["Contact", a.contact]].filter(r => r[1]);
     return (rows.length ? `<dl>${rows.map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>` : "")
-      + (/^https?:\/\//.test(a.link || "") ? `<a class="button" href="${esc(a.link)}">Register</a>` : "");
+      + (/^https?:\/\//.test(a.link || "") ? `<a class="button" href="${esc(a.link)}" target="_blank" rel="noopener">${esc(a.linkText || "Register")}</a>` : "");
   };
 
   const category = (key, cat) => {
-    const dated = cat.activities.some(a => a.when || a.where || a.contact || a.link);
+    const dated = cat.activities.some(a => a.when || a.where || a.contact);
     return `<div class="lead"><a class="back" href="#${key}">${icon("arrow-left")}${esc(SITE[key].name)}</a>
       <h1 tabindex="-1">${esc(cat.name)}</h1><p>${esc(cat.about)}${dated ? "" : " Dates and venues will be announced here."}</p></div>
     <div class="panel glass"><ul>${cat.activities.map(a => `<li><h3>${esc(a.name)}</h3><p>${esc(a.about)}</p>${details(a)}</li>`).join("")}</ul></div>

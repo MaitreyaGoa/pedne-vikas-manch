@@ -9,6 +9,8 @@
      when: "Sunday, 9 am", where: "Name of ground",
      contact: "Name and phone", link: "https://form-link" },
 
+   The link button says "Register" unless you add linkText: "Other words".
+
    Event photos are listed under EVENTS at the end. Icons are named in icons.js. In each section the 1st and 7th
    categories get the large tiles.
 ------------------------------------------------------------------- */
@@ -18,7 +20,8 @@ const SITE = {
     intro: "Studies, sport, work and service for the young people of Pernem.",
     categories: [
       { id: "education", icon: "graduation-cap", name: "Education and careers", about: "Prepare for exams and choose the right path.", activities: [
-        { name: "Government exam preparation", about: "Coaching, study material and practice tests." },
+        { name: "Government exam preparation", about: "Coaching, study material and practice tests.",
+          link: "https://www.goassc.com/", linkText: "Practise on Excel Goa" },
         { name: "Career counselling", about: "One-to-one guidance on courses and careers." },
         { name: "Psychometric analysis", about: "Aptitude and interest tests to find your strengths." },
         { name: "Personality analysis and development", about: "Know yourself, build confidence and communicate well." },
