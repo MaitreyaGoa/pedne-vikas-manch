@@ -1,7 +1,7 @@
 // Draws the pages. Addresses look like #youth, #youth-sports, #events, #event-abc, #schemes, #me and #about.
 // Content comes from the server; when it cannot be reached, the site shows the last copy or content.js.
-import { FOUNDER as P, MATERIAL, PHOTOS, PROGRAMMES, SCHEMES, SITE } from "./content.js?v=9";
-import { api, esc, icon, pop, popped, sheet, showDate, showTime, showWhen, toast } from "./ui.js?v=9";
+import { FOUNDER as P, MATERIAL, PHOTOS, PROGRAMMES, SCHEMES, SITE } from "./content.js?v=10";
+import { api, esc, icon, pop, popped, sheet, showDate, showTime, showWhen, toast } from "./ui.js?v=10";
 
 const view = document.getElementById("view"), go = icon("arrow-right", "go");
 const todayIn = () => new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
@@ -53,7 +53,7 @@ const slides = () => {
 };
 const slideShow = () => { const list = slides(); return `<section class="show" aria-roledescription="carousel" aria-label="Schemes and events">
   <div class="slides" tabindex="0">${list.map((s, i) => { const out = /^https?:/.test(s.href || ""), T = s.href ? "a" : "div"; return `<${T} class="slide ${s.photo ? "has-photo" : "tone" + i % 3}"${s.href ? ` href="${esc(s.href)}"${out ? ' target="_blank" rel="noopener"' : ""}` : ""} aria-label="${esc(`${s.label}: ${s.name}`)}">
-    ${s.photo ? pic(s, i < 2) : icon(s.icon || "landmark", "mark")}<span class="words"><small>${s.label}</small><strong>${esc(s.name)}</strong><span>${esc(s.about)}</span>${s.href ? `<b class="act">${esc(s.act)}${go}</b>` : ""}</span></${T}>`; }).join("")}</div>
+    ${s.photo ? pic(s, i < 3) : icon(s.icon || "landmark", "mark")}<span class="words"><small>${s.label}</small><strong>${esc(s.name)}</strong><span>${esc(s.about)}</span>${s.href ? `<b class="act">${esc(s.act)}${go}</b>` : ""}</span></${T}>`; }).join("")}</div>
   <div class="dots"><button class="hold" aria-label="Pause the slideshow">${icon("pause")}</button>${list.map((s, i) => `<button data-dot="${i}" aria-label="Slide ${i + 1}: ${esc(s.name)}"></button>`).join("")}</div></section>`; };
 
 const door = key => `<a class="tile deep" style="--deep: var(--${key})" href="#${key}">${icon(key === "youth" ? "trophy" : "users")}

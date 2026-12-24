@@ -1,6 +1,6 @@
 // The admin screens: sign in, then add, change and delete what the website shows. The server checks everything again.
-import { CATS, SITE } from './content.js?v=9';
-import { api, esc, icon, sheet, showDate, showWhen, toast } from './ui.js?v=9';
+import { CATS, SITE } from './content.js?v=10';
+import { api, esc, icon, sheet, showDate, showWhen, toast } from './ui.js?v=10';
 
 const app = document.getElementById('app'), form = sheet(document.querySelector('.sheet'));
 let me, data, tab = 'event', find = '';

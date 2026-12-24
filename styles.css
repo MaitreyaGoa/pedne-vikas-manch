@@ -189,6 +189,7 @@ form:has([name=young]:checked) .young { display: grid; }
 .tone1 { background: radial-gradient(120% 130% at 90% 0, #2ba65a, #15843c 45%, #06482b); }
 .tone2 { background: radial-gradient(120% 130% at 90% 0, #f0558f, #d61f6b 45%, #6f1058); }
 .slide > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.has-photo { background: linear-gradient(#0b45c4, #06267d); }
 .has-photo::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(to top, rgb(4 14 52 / .94), rgb(4 14 52 / .72) 38%, rgb(4 14 52 / .05) 78%); }
 .mark { position: absolute; right: 4%; top: 6%; width: min(48%, 340px); height: auto; aspect-ratio: 1; stroke-width: .7; opacity: .3; }
 .words { position: relative; z-index: 1; display: grid; justify-items: start; gap: 8px; padding: 32px 40px 74px; max-width: 700px; }

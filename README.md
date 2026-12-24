@@ -4,7 +4,7 @@
 - `content.js`: sections, categories, study material and the starting content. `icons.js`: icons (Lucide).
 - `api/index.js`, `server/`: the server. It runs on Vercel and keeps its data in a Neon Postgres database.
 
-After changing a `.js` or `.css` file, raise `?v=9` everywhere it appears, so visitors never get a mix of old and new files.
+After changing a `.js` or `.css` file, raise `?v=10` everywhere it appears, so visitors never get a mix of old and new files.
 
 ## What is changed where
 Events, photos (up to 40), programmes, schemes and announcements: in the admin screens at `/admin.html`.
