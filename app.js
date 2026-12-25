@@ -1,7 +1,7 @@
 // Draws the pages. Addresses look like #youth, #youth-sports, #events, #event-abc, #schemes, #me and #about.
 // Content comes from the server; when it cannot be reached, the site shows the last copy or content.js.
-import { FOUNDER as P, MATERIAL, PHOTOS, PROGRAMMES, SCHEMES, SITE } from "./content.js?v=12";
-import { api, esc, icon, pop, popped, sheet, showDate, showTime, showWhen, toast } from "./ui.js?v=12";
+import { FOUNDER as P, MATERIAL, PHOTOS, PROGRAMMES, SCHEMES, SITE } from "./content.js?v=13";
+import { api, esc, icon, pop, popped, sheet, showDate, showTime, showWhen, toast } from "./ui.js?v=13";
 
 const view = document.getElementById("view"), go = icon("arrow-right", "go");
 const todayIn = () => new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
@@ -60,6 +60,7 @@ const door = key => `<a class="tile deep" style="--deep: var(--${key})" href="#$
   <div class="end"><div><h2>${esc(SITE[key].name)}</h2><p>${esc(SITE[key].intro)}</p></div>${go}</div></a>`;
 const home = () => { const today = turned(data.schemes)[0]; return `<h1 class="name" tabindex="-1">Pedne Vikas Manch</h1>${slideShow()}
   <div class="doors">${door("women")}${door("youth")}</div>
+  <div class="get glass" data-offer hidden><img src="assets/icon-192.png" alt="" width="52" height="52"><p><strong>Get the app</strong>Opens in one tap.</p><button class="button" data-install>Install</button><button class="close" data-later aria-label="Not now">${icon("x")}</button></div>
   ${eventList(data.events.slice(0, 4), "Coming up")}
   <div class="bento pair">${today ? `<a class="tile glass daily" href="#scheme-${esc(today.id)}">${icon(today.icon)}<div><p class="tag">Scheme of the day</p><h2>${esc(today.name)}</h2><p>${esc(today.about)}</p></div></a>` : ""}
     <a class="tile glass daily" href="#schemes">${icon("landmark")}<div class="end"><div><h2>All benefit schemes</h2><p>${data.schemes.length} schemes, with links to the official pages.</p></div>${go}</div></a>
@@ -173,8 +174,32 @@ const draw = moved => {
   document.querySelectorAll("[data-nav]").forEach(a => a.dataset.nav === nav ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
   arrows();
   play();
+  offer();
   if (moved) view.querySelector("h1").focus({ preventScroll: true });
 };
+/* ---------- installing as an app ---------- */
+/* Android and computers give us a prompt to show. iPhones have none, so people get the two steps instead. */
+let prompt = null;
+const inApp = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const iPhone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const later = () => { try { return Date.now() < +localStorage.pv_later; } catch { return false; } };
+const offer = () => {
+  const can = !inApp && !!(prompt || iPhone);
+  document.querySelectorAll("footer [data-install]").forEach(b => { b.hidden = !can; });
+  document.querySelectorAll("[data-offer]").forEach(b => { b.hidden = !can || later(); });
+};
+const notNow = days => { try { localStorage.pv_later = Date.now() + days * 86400000; } catch {} offer(); };
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); prompt = e; offer(); });
+addEventListener("appinstalled", () => { prompt = null; offer(); toast("Installed. Look for Vikas Manch on your home screen."); });
+document.addEventListener("click", async ev => {
+  if (ev.target.closest("[data-later]")) return notNow(30);
+  if (!ev.target.closest("[data-install]")) return;
+  if (!prompt) return join.open({ title: "Install the app", body: `<ol class="steps"><li>${icon("share")}<span>In Safari, tap <strong>Share</strong>.</span></li><li>${icon("square-plus")}<span>Tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</span></li></ol>`, run: () => {} });
+  const p = prompt; prompt = null; // each prompt can be shown once
+  p.prompt(); const { outcome } = await p.userChoice;
+  if (outcome !== "accepted") notNow(7);
+});
+
 const again = () => { const y = scrollY; draw(false); scrollTo(0, y); };
 
 /* The home slideshow. It moves by itself until someone touches it, and stays still for people who prefer that. */
@@ -309,10 +334,11 @@ document.querySelectorAll(".tabs a").forEach(a => a.insertAdjacentHTML("afterbeg
 
 /* ---------- starting ---------- */
 const store = { get: () => { try { return JSON.parse(localStorage.pv_public); } catch { return null; } }, set: v => { try { localStorage.pv_public = JSON.stringify(v); } catch {} } };
+let seen = 0;
 async function refresh(fresh) {
   const got = await api("public" + (fresh || me?.who === "admin" ? "?fresh=" + Date.now() : ""));
   if (!Array.isArray(got.events)) throw new Error("not the website's server");
-  live = true; document.documentElement.classList.add("live"); store.set(got);
+  live = true; seen = Date.now(); document.documentElement.classList.add("live"); store.set(got);
   const changed = JSON.stringify(got) !== JSON.stringify(data); data = got; return changed;
 }
 async function who() { const m = await api("me"); me = m.who ? m : null; }
@@ -322,7 +348,7 @@ const start = async () => {
   const slow = setTimeout(() => { if (!data) { data = FALLBACK; draw(false); } }, 4000);
   const ready = await Promise.allSettled([refresh(), who()]);
   clearTimeout(slow);
-  if (!live) { data ||= FALLBACK; }
+  if (!live) { data ||= FALLBACK; if (!navigator.onLine) toast("You are offline. This is the last saved copy."); }
   else if (me?.who === "admin") await refresh(true).catch(() => {});
   // Someone reading or typing in a pop-up is not disturbed.
   if (!document.querySelector("dialog[open]") && (ready[0].value || me || view.hasAttribute("aria-busy") || location.hash === "#me")) again();
@@ -331,3 +357,10 @@ const start = async () => {
   if (e && !e.shut && !mine(e)) register(e);
 };
 start();
+/* An app stays open for days: it catches up when someone comes back to it, or when the internet returns. */
+addEventListener("online", () => { if (data) start(); });
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden || !live || Date.now() - seen < 600000) return;
+  refresh().then(changed => { if (changed && !document.querySelector("dialog[open]")) again(); }).catch(() => {});
+});
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {});

@@ -1,10 +1,11 @@
 # Pedne Vikas Manch website
 
 - `index.html`, `styles.css`, `app.js`: the public website. `admin.html`, `admin.js`, `admin.css`: the admin screens. `ui.js`: pieces both use.
+- `app.webmanifest`, `sw.js`: make the website an app that installs and opens without internet.
 - `content.js`: sections, categories, study material and the starting content. `icons.js`: icons (Lucide).
 - `api/index.js`, `server/`: the server. It runs on Vercel and keeps its data in a Neon Postgres database.
 
-After changing a `.js` or `.css` file, raise `?v=10` everywhere it appears, so visitors never get a mix of old and new files.
+After changing a `.js` or `.css` file, raise `?v=…` everywhere it appears, and `V` in `sw.js` to the same number, so visitors never get a mix of old and new files.
 
 ## What is changed where
 Events, photos (up to 40), programmes, schemes and announcements: in the admin screens at `/admin.html`.

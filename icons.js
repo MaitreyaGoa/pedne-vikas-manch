@@ -1,5 +1,8 @@
 /* Line icons from Lucide (lucide.dev), ISC licence. */
 export const ICONS = {
+  "download": "<path d='M12 15V3'/> <path d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/> <path d='m7 10 5 5 5-5'/>",
+  "share": "<path d='M12 2v13'/> <path d='m16 6-4-4-4 4'/> <path d='M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8'/>",
+  "square-plus": "<rect width='18' height='18' x='3' y='3' rx='2'/> <path d='M8 12h8'/> <path d='M12 8v8'/>",
   "activity": "<path d='M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2'/>",
   "arrow-left": "<path d='m12 19-7-7 7-7'/> <path d='M19 12H5'/>",
   "arrow-right": "<path d='M5 12h14'/> <path d='m12 5 7 7-7 7'/>",

@@ -281,8 +281,23 @@ footer.glass { background: rgb(255 255 255 / .9); }
 .logos { display: flex; align-items: center; gap: 28px; }
 .logos img { width: auto; height: 128px; }
 footer nav { display: grid; grid-template-columns: auto auto; gap: 0 32px; }
-footer nav a { display: flex; align-items: center; min-height: 44px; font-weight: 600; }
+footer nav :is(a, button) { display: flex; align-items: center; min-height: 44px; font-weight: 600; }
 @media (hover: hover) { footer nav a:hover, .credit a:hover { text-decoration-thickness: 2px; } footer nav a:hover { color: var(--accent); } }
+
+footer nav button { padding: 0; border: 0; background: none; color: inherit; font-family: inherit; font-size: inherit; cursor: pointer; }
+
+/* Installing as an app */
+.get { display: flex; align-items: center; gap: 16px; max-width: 620px; margin: 20px auto 0; padding: 12px 12px 12px 16px; border-radius: 28px; background: rgb(255 255 255 / .88); }
+.get img { flex: none; width: 52px; height: 52px; border-radius: 14px; }
+.get p { flex: 1; min-width: 0; color: var(--soft); line-height: 1.35; }
+.get strong { display: block; color: var(--ink); }
+.get .button { flex: none; margin: 0; }
+.get .close { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-left: -10px; border: 0; border-radius: 50%; background: none; color: var(--soft); cursor: pointer; }
+.get .close .icon { width: 20px; height: 20px; }
+@media (max-width: 600px) { .get { gap: 12px; padding: 10px 6px 10px 12px; } .get img { width: 46px; height: 46px; } .get .button { padding: 0 18px; } }
+.steps { display: grid; gap: 12px; margin: 8px 0 12px; padding: 0; list-style: none; }
+.steps li { display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: 20px; background: #eef2fb; }
+.steps .icon { flex: none; width: 26px; height: 26px; color: var(--accent); }
 
 @media (max-width: 900px) {
   footer { margin-bottom: 104px; }
