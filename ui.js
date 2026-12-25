@@ -1,5 +1,5 @@
 // Small pieces shared by the website and the admin screens.
-import { ICONS } from './icons.js?v=17';
+import { ICONS } from './icons.js?v=18';
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 export const icon = (name, cls = '') => `<svg class="icon ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ''}</svg>`;

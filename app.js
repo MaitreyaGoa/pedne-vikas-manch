@@ -1,7 +1,7 @@
 // Draws the pages. Addresses look like #youth, #youth-sports, #events, #event-abc, #schemes, #me and #about.
 // Content comes from the server; when it cannot be reached, the site shows the last copy or content.js.
-import { FOUNDER as P, INSIDE, MATERIAL, PHOTOS, PROGRAMMES, SCHEMES, SITE } from "./content.js?v=17";
-import { api, esc, icon, pop, popped, sheet, showDate, showTime, showWhen, toast } from "./ui.js?v=17";
+import { FOUNDER as P, INSIDE, MATERIAL, PHOTOS, PROGRAMMES, SCHEMES, SITE, VIEWS } from "./content.js?v=18";
+import { api, esc, icon, pop, popped, sheet, showDate, showTime, showWhen, toast } from "./ui.js?v=18";
 
 const view = document.getElementById("view"), go = icon("arrow-right", "go");
 const todayIn = () => new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
@@ -62,13 +62,14 @@ const home = () => { const today = turned(data.schemes)[0]; return `<h1 class="n
   <div class="doors">${door("women")}${door("youth")}</div>
   <div class="get glass" data-offer hidden><img src="assets/icon-192.png" alt="" width="52" height="52"><p><strong>Get the app</strong>Opens in one tap.</p><button class="button" data-install>Install</button><button class="close" data-later aria-label="Not now">${icon("x")}</button></div>
   ${eventList(data.events.slice(0, 4), "Coming up")}
+  <div class="cover wide-view">${pic({ photo: "assets/pernem.webp", at: "50% 75%" })}<span><strong>Our Pernem</strong>Manohar International Airport, Mopa</span></div>
   <div class="bento pair">${today ? `<a class="tile glass daily" href="#scheme-${esc(today.id)}">${icon(today.icon)}<div><p class="tag">Scheme of the day</p><h2>${esc(today.name)}</h2><p>${esc(today.about)}</p></div></a>` : ""}
     <a class="tile glass daily" href="#schemes">${icon("landmark")}<div class="end"><div><h2>All benefit schemes</h2><p>${data.schemes.length} schemes, with links to the official pages.</p></div>${go}</div></a>
     <a class="tile portrait" href="#about"><img src="${esc(P.photo)}" alt="${esc(P.name)}"><div class="glass end"><div><h2>${esc(P.name)}</h2><p>Founder</p></div>${go}</div></a></div>`; };
 
 /* ---------- sections and categories ---------- */
 const tile = (key, c, i) => {
-  const n = i % 8, big = n === 0 || n === 6, photo = cover(`${key}-${c.id}`);
+  const n = i % 8, big = n === 0 || n === 6, photo = cover(`${key}-${c.id}`) || VIEWS[`${key}-${c.id}`];
   const size = big ? "big" : n === 1 || n === 7 ? "wide" : "small";
   return `<a class="tile ${size} ${photo ? "photo" : big ? "deep" : "glass"}" href="#${key}-${c.id}">${photo ? pic(photo) : ""}${icon(c.icon)}
     <div><h2>${esc(c.name)}</h2><p>${esc(c.about)}</p></div></a>`;
@@ -101,11 +102,11 @@ const programmePage = a => {
   ${fits.length ? `<section class="block"><h2>${fits.length === 1 ? "A scheme that can help" : "Schemes you can apply for"}</h2>${schemeCards(fits)}</section>` : ""}`;
 };
 const category = cat => {
-  const { key, id: place } = cat, list = data.programmes.filter(p => p.cat === place), photo = cover(place), count = shown(place).length, events = data.events.filter(e => e.cat === place);
+  const { key, id: place } = cat, list = data.programmes.filter(p => p.cat === place), own = cover(place), photo = own || VIEWS[place], count = shown(place).length, events = data.events.filter(e => e.cat === place);
   const dated = events.length || list.some(a => a.when || a.where || a.contact);
   return `<div class="top${photo ? "" : " plain"}"><div class="lead"><a class="back" href="#${key}">${icon("arrow-left")}${esc(SITE[key].name)}</a>
     <h1 tabindex="-1">${esc(cat.name)}</h1><p>${esc(cat.about)}${dated || place === "women-schemes" ? "" : " Dates and venues will be announced here."}</p></div>
-    ${photo ? `<button class="cover" data-photo="${esc(photo.id)}" data-place="${place}">${pic(photo, true)}<span><strong>${esc(photo.name)}</strong>${esc(photo.about)}</span></button>` : ""}</div>
+    ${photo && !own ? `<div class="cover">${pic(photo, true)}<span><strong>${esc(photo.name)}</strong></span></div>` : photo ? `<button class="cover" data-photo="${esc(photo.id)}" data-place="${place}">${pic(photo, true)}<span><strong>${esc(photo.name)}</strong>${esc(photo.about)}</span></button>` : ""}</div>
   ${eventList(events, "Coming up")}
   ${list.length ? `<div class="panel glass"><ul>${list.map(row).join("")}</ul></div>` : ""}
   ${place === "youth-education" ? material() : ""}

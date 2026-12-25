@@ -190,6 +190,11 @@ export const CATS = Object.entries(SITE).flatMap(([key, s]) => s.categories.map(
 export const PROGRAMMES = Object.entries(SITE).flatMap(([key, s]) => s.categories.flatMap(c =>
   c.activities.map((a, i) => ({ id: `${key}-${c.id}-${i + 1}`, cat: `${key}-${c.id}`, order: i + 1, ...a }))));
 
+/* Photos of places in Pernem, for categories that have no photo of their own yet */
+export const VIEWS = {
+  "youth-jobs": { photo: "assets/mopa-garden.jpg", name: "Manohar International Airport, Mopa", about: "", at: "60% 45%" },
+};
+
 /* Programmes that show matching schemes on their page: the programme's id, then "schemes" for all of them or "scheme-" and one id. */
 export const INSIDE = {
   "women-schemes-1": "schemes", "youth-service-3": "schemes",
