@@ -76,6 +76,8 @@ export async function handle(env, { method, path, query = {}, body = {}, session
 
 const TRIES = 5, ALL_TRIES = 60;
 const itemOf = async (env, kind, id) => { const [[r]] = await env.db([['select id, data, rev from items where kind = $1 and id = $2', [kind, String(id)]]]); return r && row(r); };
+/* What people can put their name down for: an event, or a programme they are interested in. */
+const joinable = async (env, id) => { const e = await itemOf(env, 'event', id); if (e) return e; const p = await itemOf(env, 'programme', id); return p && { ...p, programme: true }; };
 const dropPhoto = (env, p) => photoId(p) ? env.db([[`delete from photos where id = $1 and not exists (select 1 from items where data->>'photo' = $2)`, [photoId(p), p]]]) : null;
 
 const routes = {
@@ -106,9 +108,9 @@ const routes = {
 
   /* ---------- members ---------- */
   'POST register': ['member', async ({ env, me, body }) => {
-    const e = await itemOf(env, 'event', body.event), today = env.today();
-    if (!e || !usable(e, today)) throw new Refuse(404, 'This event is no longer listed.');
-    const closed = shut({ ...e, places: 0 }, 0, today); if (closed) throw new Refuse(400, closed);
+    const e = await joinable(env, body.event), today = env.today();
+    if (!e || !(e.programme || usable(e, today))) throw new Refuse(404, 'This is no longer listed.');
+    const closed = !e.programme && shut({ ...e, places: 0 }, 0, today); if (closed) throw new Refuse(400, closed);
     const phoneOf = (v, what) => { v = clip(v, 20).replace(/[^\d+]/g, ''); if (!/^\+?\d{10,13}$/.test(v)) throw new Refuse(400, `Check the ${what}. It needs at least 10 digits.`); return v; };
     const name = clip(body.name, 80), village = clip(body.village, 60), phone = phoneOf(body.phone, 'mobile number');
     if (!name) throw new Refuse(400, 'Write your name.');
@@ -170,7 +172,7 @@ const routes = {
   'GET manage': ['admin', async ({ env }) => {
     const [items, regs] = await env.db([['select kind, id, data, rev from items order by made desc, id'], ['select event, count(*) n from regs group by event']]);
     const taken = Object.fromEntries(regs.map(r => [r.event, Number(r.n)])), out = { event: [], programme: [], scheme: [], photo: [], notice: [] };
-    for (const r of items) { const d = row(r); if (out[r.kind]) out[r.kind].push(r.kind === 'event' ? { ...d, taken: taken[d.id] || 0 } : d); }
+    for (const r of items) { const d = row(r); if (out[r.kind]) out[r.kind].push(['event', 'programme'].includes(r.kind) ? { ...d, taken: taken[d.id] || 0 } : d); }
     return { items: out, limit: GALLERY_LIMIT, today: env.today() };
   }],
   'POST save': ['admin', async ({ env, body }) => {
@@ -194,7 +196,7 @@ const routes = {
   'POST remove': ['admin', async ({ env, body }) => {
     const old = Object.hasOwn(KINDS, body.kind) && await itemOf(env, body.kind, body.id);
     if (!old) return {};
-    await env.db([['delete from items where kind = $1 and id = $2', [body.kind, old.id]], ...(body.kind === 'event' ? [['delete from regs where event = $1', [old.id]]] : [])]);
+    await env.db([['delete from items where kind = $1 and id = $2', [body.kind, old.id]], ...(['event', 'programme'].includes(body.kind) ? [['delete from regs where event = $1', [old.id]]] : [])]);
     await dropPhoto(env, old.photo);
     return {};
   }],
@@ -209,7 +211,7 @@ const routes = {
     return { photo: '/api/photo/' + id };
   }],
   'GET regs': ['admin', async ({ env, query }) => {
-    const e = await itemOf(env, 'event', query.event); if (!e) throw new Refuse(404, 'This event was deleted.');
+    const e = await joinable(env, query.event); if (!e) throw new Refuse(404, 'This was deleted.');
     const [rows] = await env.db([[`select member, data, to_char(made at time zone 'Asia/Kolkata', 'YYYY-MM-DD HH24:MI') made from regs where event = $1 order by regs.made`, [e.id]]]);
     return { regs: rows.map(r => ({ member: r.member, made: r.made, ...JSON.parse(r.data) })) };
   }],

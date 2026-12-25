@@ -1,7 +1,7 @@
 // Draws the pages. Addresses look like #youth, #youth-sports, #events, #event-abc, #schemes, #me and #about.
 // Content comes from the server; when it cannot be reached, the site shows the last copy or content.js.
-import { FOUNDER as P, INSIDE, MATERIAL, PHOTOS, PROGRAMMES, SCHEMES, SITE } from "./content.js?v=15";
-import { api, esc, icon, pop, popped, sheet, showDate, showTime, showWhen, toast } from "./ui.js?v=15";
+import { FOUNDER as P, INSIDE, MATERIAL, PHOTOS, PROGRAMMES, SCHEMES, SITE } from "./content.js?v=16";
+import { api, esc, icon, pop, popped, sheet, showDate, showTime, showWhen, toast } from "./ui.js?v=16";
 
 const view = document.getElementById("view"), go = icon("arrow-right", "go");
 const todayIn = () => new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
@@ -88,11 +88,16 @@ const details = a => {
 };
 const material = () => MATERIAL.length ? `<section class="block"><h2>Study material and tests</h2><div class="cards">${MATERIAL.map(m =>
   `<a class="event glass" href="${esc(m.link)}" target="_blank" rel="noopener"><span class="date">${icon("book-open")}</span><span class="what"><strong>${esc(m.name)}</strong><span>${esc(m.about)}</span></span>${icon("external-link")}</a>`).join("")}</div></section>` : "";
-/* A programme that a page of this website already answers opens that page; the rest are plain descriptions. */
-const row = a => {
-  const to = !a.link && INSIDE[a.id], there = to && (to === "schemes" ? data.schemes.length : data.schemes.some(s => "scheme-" + s.id === to));
-  const text = `<h3>${esc(a.name)}</h3><p>${esc(a.about)}</p>`;
-  return there ? `<li class="opens"><a href="#${esc(to)}"><div>${text}</div>${go}</a>${details(a)}</li>` : `<li>${text}${details(a)}</li>`;
+/* Every programme opens its own page, where people say they are interested. */
+const row = a => `<li><a href="#programme-${esc(a.id)}"><div><h3>${esc(a.name)}</h3><p>${esc(a.about)}</p>${mine(a) ? `<em class="yes">You are interested</em>` : ""}</div>${go}</a></li>`;
+const programmePage = a => {
+  const c = catOf(a.cat), r = mine(a), to = INSIDE[a.id], fits = data.schemes.filter(s => to === "schemes" || "scheme-" + s.id === to);
+  const act = !live ? "" : r ? `<p class="state yes">${icon("check")}You are on the list. The office has your number.</p>` : me?.who === "admin" ? `<p class="state">Members see the “I'm interested” button here.</p>`
+    : `<p class="ask-us">${a.when ? "Leave your details, and the office can tell you more." : "Dates are not fixed yet. Leave your details, and the office can contact you."}</p><button class="button large" data-register="${esc(a.id)}">I'm interested</button>`;
+  return `<div class="top plain"><div class="lead"><a class="back" href="#${c ? c.id : "home"}">${icon("arrow-left")}${esc(c ? c.name : "Home")}</a><h1 tabindex="-1">${esc(a.name)}</h1><p>${esc(a.about)}</p></div></div>
+  <div class="panel glass ticket">${details(a)}${act}${r ? `<div class="tools"><button data-register="${esc(a.id)}">${icon("pencil")}Change details</button><button data-cancel="${esc(a.id)}">${icon("x")}Take me off the list</button></div>` : ""}</div>
+  ${eventList(data.events.filter(e => e.cat === a.cat), "Coming up")}
+  ${fits.length ? `<section class="block"><h2>${fits.length === 1 ? "A scheme that can help" : "Schemes you can apply for"}</h2>${schemeCards(fits)}</section>` : ""}`;
 };
 const category = cat => {
   const { key, id: place } = cat, list = data.programmes.filter(p => p.cat === place), photo = cover(place), count = shown(place).length, events = data.events.filter(e => e.cat === place);
@@ -132,7 +137,7 @@ const calendar = e => {
 /* ---------- schemes, account, about ---------- */
 const schemes = () => `<div class="lead"><h1 tabindex="-1">Benefit schemes</h1><p>Check the official page for the latest amounts, dates and rules.</p></div>
   ${schemeCards()}`;
-const schemeCards = () => `<div class="bento schemes">${data.schemes.map(s => `<article class="tile glass" id="scheme-${esc(s.id)}">${icon(s.icon)}<div><p class="tag">${esc(s.who)}</p><h2>${esc(s.name)}</h2><p>${esc(s.about)}</p>
+const schemeCards = (list = data.schemes) => `<div class="bento schemes">${list.map(s => `<article class="tile glass" id="scheme-${esc(s.id)}">${icon(s.icon)}<div><p class="tag">${esc(s.who)}</p><h2>${esc(s.name)}</h2><p>${esc(s.about)}</p>
     ${s.office ? `<p class="office">${esc(s.office)}</p>` : ""}${web(s.link) ? `<a class="button" href="${esc(s.link)}" target="_blank" rel="noopener" aria-label="Official page for ${esc(s.name)}">Official page</a>` : ""}</div></article>`).join("")}</div>`;
 const signInLink = to => `/api/auth/google?to=${encodeURIComponent(to)}`;
 const account = () => {
@@ -141,9 +146,10 @@ const account = () => {
   if (!me) return `<div class="lead"><h1 tabindex="-1">Join in</h1><p>Sign in once, then register for any event in a few taps.</p></div>
     <div class="panel glass empty">${icon("circle-user-round")}${new URLSearchParams(location.search).has("problem") ? `<p class="state off">Google sign-in did not finish. Please try again.</p>` : ""}
       <a class="button google" href="${signInLink("me")}">Continue with Google</a><p>We use your name and email for your account only. <a href="/privacy.html">Privacy</a></p></div>`;
-  const list = Object.keys(me.regs).map(id => data.events.find(e => e.id === id)).filter(Boolean);
+  const list = data.events.filter(mine), liked = data.programmes.filter(mine);
   return `<div class="lead"><h1 tabindex="-1">Hello, ${esc(me.name.split(" ")[0])}</h1><p>${esc(me.email)}</p></div>
-    ${eventList(list, "My events") || `<div class="panel glass empty">${icon("ticket")}<h2>You have no upcoming events</h2><a class="button" href="#events">See events</a></div>`}
+    ${eventList(list, "My events") || liked.length ? eventList(list, "My events") : `<div class="panel glass empty">${icon("ticket")}<h2>You have no upcoming events</h2><a class="button" href="#events">See events</a></div>`}
+    ${liked.length ? `<section class="block"><h2>I'm interested in</h2><div class="panel glass"><ul>${liked.map(row).join("")}</ul></div></section>` : ""}
     <div class="tools on-sky"><button data-out>${icon("log-out")}Sign out</button><button data-forget>${icon("trash-2")}Delete my account</button></div>`;
 };
 const work = () => P.work.map(w => `<a class="tile glass work" href="${esc(w.link)}" target="_blank" rel="noopener">${icon(w.icon)}
@@ -170,15 +176,15 @@ addEventListener("resize", arrows);
 /* ---------- drawing ---------- */
 const draw = moved => {
   const hash = location.hash.slice(1), key = Object.keys(SITE).find(k => hash === k || hash.startsWith(k + "-")), cat = key && catOf(hash);
-  const event = hash.startsWith("event-") && data.events.find(e => "event-" + e.id === hash), scheme = hash.startsWith("scheme");
-  const page = cat ? [cat.name, category(cat)] : key ? [SITE[key].name, section(key)] : event ? [event.name, eventPage(event)] : hash.startsWith("event") ? ["Events", events()]
+  const programme = hash.startsWith("programme-") && data.programmes.find(a => "programme-" + a.id === hash), event = hash.startsWith("event-") && data.events.find(e => "event-" + e.id === hash), scheme = hash.startsWith("scheme");
+  const page = cat ? [cat.name, category(cat)] : key ? [SITE[key].name, section(key)] : programme ? [programme.name, programmePage(programme)] : event ? [event.name, eventPage(event)] : hash.startsWith("event") ? ["Events", events()]
     : scheme ? ["Benefit schemes", schemes()] : hash === "me" ? ["My account", account()] : hash === "about" ? [P.name, about()] : ["", home()];
-  document.documentElement.dataset.mood = key || (event && event.cat.split("-")[0]) || "home";
+  document.documentElement.dataset.mood = key || (event || programme || {}).cat?.split("-")[0] || "home";
   view.innerHTML = page[1];
   view.removeAttribute("aria-busy");
   document.title = (page[0] ? page[0] + " | " : "") + "Pedne Vikas Manch";
   document.querySelector("meta[name=theme-color]").content = getComputedStyle(document.documentElement).getPropertyValue("--s1").trim();
-  const nav = key || (hash.startsWith("event") ? "events" : scheme ? "schemes" : ["me", "about"].includes(hash) ? hash : "home");
+  const nav = key || programme?.cat?.split("-")[0] || (hash.startsWith("event") ? "events" : scheme ? "schemes" : ["me", "about"].includes(hash) ? hash : "home");
   document.querySelectorAll("[data-nav]").forEach(a => a.dataset.nav === nav ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
   arrows();
   play();
@@ -253,10 +259,11 @@ viewer.addEventListener("touchend", ev => { const dx = ev.changedTouches[0].clie
 /* ---------- registering ---------- */
 const join = sheet(document.querySelector(".sheet"));
 const register = e => {
-  if (!me) { try { sessionStorage.join = e.id; } catch {} location.href = signInLink("event-" + e.id); return; }
+  const event = data.events.includes(e);
+  if (!me) { try { sessionStorage.join = e.id; } catch {} location.href = signInLink((event ? "event-" : "programme-") + e.id); return; }
   const r = mine(e) || {}, v = (n, d = "") => esc(r[n] ?? d), phone = `type="tel" inputmode="tel" pattern="[0-9+ ]{10,16}" title="Enter a mobile number with at least 10 digits."`;
   join.open({
-    title: r.name ? "Change details" : "Register", sub: e.name, button: r.name ? "Save changes" : "Confirm registration",
+    title: r.name ? "Change details" : event ? "Register" : "I'm interested", sub: e.name, button: r.name ? "Save changes" : event ? "Confirm registration" : "Send to the office",
     body: `${e.team ? `<label>Team name<input name="team" required maxlength="80" value="${v("team")}"></label>` : ""}
       <label>${e.team ? "Captain's name" : "Full name"}<input name="name" autocomplete="name" required maxlength="80" value="${v("name", me.name)}"></label>
       <label>Village<input name="village" required maxlength="60" value="${v("village", me.village)}"></label>
@@ -268,7 +275,7 @@ const register = e => {
     run: async form => {
       const f = Object.fromEntries(new FormData(form)), { reg } = await api("register", { event: e.id, ...f, adult: !f.young });
       me.regs[e.id] = reg; me.phone = reg.phone; me.village = reg.village;
-      toast(r.name ? "Your details are saved." : "You are registered. See you there!");
+      toast(r.name ? "Your details are saved." : event ? "You are registered. See you there!" : "Thank you. The office has your details.");
       await refresh(true); again();
     },
   });
@@ -277,9 +284,10 @@ const register = e => {
 view.addEventListener("click", async ev => {
   const b = ev.target.closest("[data-photo], [data-slide], [data-register], [data-cancel], [data-share], [data-out], [data-forget]");
   if (!b) return;
-  const x = b.dataset, e = data.events.find(e => e.id === (x.register || x.cancel || x.share));
+  const x = b.dataset, e = [...data.events, ...data.programmes].find(e => e.id === (x.register || x.cancel || x.share));
   if (x.slide) { const r = b.closest(".events").querySelector(".rail"); r.scrollBy({ left: x.slide * r.clientWidth * .8, behavior: "smooth" }); }
   else if (x.register) register(e);
+  else if (x.cancel && !data.events.includes(e)) sure("Take you off the list?", `The office will no longer see that you are interested in ${e.name}.`, "Take me off", async () => { await api("cancel", { event: e.id }); delete me.regs[e.id]; toast("You are off the list."); again(); });
   else if (x.cancel) sure("Cancel your registration?", `${e.name}. Your place goes to someone else.`, "Cancel registration", async () => { await api("cancel", { event: e.id }); delete me.regs[e.id]; toast("Your registration is cancelled."); await refresh(true); again(); });
   else if (x.share) {
     const url = location.origin + "/#event-" + e.id, text = `${e.name}, ${showWhen(e)}, ${e.place}`;
@@ -361,7 +369,7 @@ const start = async () => {
   // Someone reading or typing in a pop-up is not disturbed.
   if (!document.querySelector("dialog[open]") && (ready[0].value || me || view.hasAttribute("aria-busy") || location.hash === "#me")) again();
   let id; try { id = sessionStorage.join; delete sessionStorage.join; } catch {}
-  const e = id && me?.who === "member" && data.events.find(e => e.id === id);
+  const e = id && me?.who === "member" && [...data.events, ...data.programmes].find(e => e.id === id);
   if (e && !e.shut && !mine(e)) register(e);
 };
 start();

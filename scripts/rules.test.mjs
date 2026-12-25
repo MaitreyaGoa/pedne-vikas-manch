@@ -104,6 +104,19 @@ test('a scheme saved with an official page that moved shows the new page, other 
   assert.equal(link['pm-vishwakarma'], 'https://dwcd.goa.gov.in/');
 });
 
+test('people can say they are interested in a programme', async () => {
+  const { item } = await admin.post('save', { kind: 'programme', fields: { name: 'Resume help', cat: 'youth-jobs' } }), m = await member('keen');
+  assert.equal((await visitor.post('register', { event: item.id, ...who })).status, 401);
+  assert.equal((await m.post('register', { event: 'nothing', ...who })).status, 404);
+  assert.equal((await m.post('register', { event: item.id, ...who, phone: '1' })).status, 400);
+  assert.equal((await m.post('register', { event: item.id, ...who })).status, 200);
+  assert.equal((await m.post('register', { event: item.id, ...who, village: 'Mandrem' })).status, 200);
+  assert.equal((await m.get('regs?event=' + item.id)).status, 401, 'members never see the list');
+  assert.ok((await visitor.get('public?fresh=1')).programmes.every(p => !('taken' in p)));
+  const l = (await admin.get('regs?event=' + item.id)).regs; assert.equal(l.length, 1); assert.equal(l[0].village, 'Mandrem');
+  assert.equal((await admin.get('manage')).items.programme.find(p => p.id === item.id).taken, 1);
+  await admin.post('remove', { kind: 'programme', id: item.id }); assert.deepEqual((await m.get('me')).regs, {});
+});
 test('deleting an account removes its registrations', async () => {
   const { item } = await admin.post('save', match()), m = await member('gone'); await m.post('register', { event: item.id, ...who });
   await m.post('forget'); assert.equal((await admin.get('regs?event=' + item.id)).regs.length, 0); assert.equal((await m.get('me')).who, null);

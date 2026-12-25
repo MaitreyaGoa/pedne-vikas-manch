@@ -1,6 +1,6 @@
 // The admin screens: sign in, then add, change and delete what the website shows. The server checks everything again.
-import { CATS, SITE } from './content.js?v=15';
-import { api, esc, icon, sheet, showDate, showWhen, toast } from './ui.js?v=15';
+import { CATS, SITE } from './content.js?v=16';
+import { api, esc, icon, sheet, showDate, showWhen, toast } from './ui.js?v=16';
 
 const app = document.getElementById('app'), form = sheet(document.querySelector('.sheet'));
 let me, data, tab = 'event', find = '';
@@ -62,7 +62,7 @@ function edit(kind, d = {}) {
     },
   });
   const f = form.form; shots(f);
-  f.querySelector('[data-delete]')?.addEventListener('click', () => form.question(`Delete this ${K.one}?`, `“${d.name}” will be removed from the website${d.taken ? `, along with ${d.taken} ${d.taken === 1 ? 'registration' : 'registrations'}` : ''}. This cannot be undone.`, 'Delete', 'Go back', async () => {
+  f.querySelector('[data-delete]')?.addEventListener('click', () => form.question(`Delete this ${K.one}?`, `“${d.name}” will be removed from the website${d.taken ? `, along with ${kind === 'programme' ? 'the list of interested people' : `${d.taken} ${d.taken === 1 ? 'registration' : 'registrations'}`}` : ''}. This cannot be undone.`, 'Delete', 'Go back', async () => {
     try { await api('remove', { kind, id: d.id }); form.close(); await load(); toast('Deleted.'); } catch (e) { toast(e.message); }
   }));
 }
@@ -113,17 +113,17 @@ async function people(e) {
   const cell = v => { v = String(v ?? ''); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return `"${v.replaceAll('"', '""')}"`; }; // a name can never run as a formula in Excel
   const draw = () => {
     form.open({
-      title: 'Registrations', sub: `${e.name}: ${regs.length}${e.places ? ` of ${e.places}` : ''}`,
+      title: e.date ? 'Registrations' : 'Interested people', sub: `${e.name}: ${regs.length}${e.places ? ` of ${e.places}` : ''}`,
       body: regs.length ? `<button type="button" class="button" data-csv>${icon('download')}Download for Excel</button><ul class="people">${regs.map((r, i) => `<li><div><strong>${esc(r.team || r.name)}</strong><span>${esc([r.team && r.name, r.village].filter(Boolean).join(', '))}</span>
-        <a href="tel:${esc(r.phone)}">${icon('phone')}${esc(r.phone)}</a>${r.adult ? '' : `<span>Under 18. Guardian: ${esc(r.guardian)}, <a href="tel:${esc(r.guardianPhone)}">${esc(r.guardianPhone)}</a></span>`}</div><button type="button" class="round" data-off="${i}" aria-label="Remove ${esc(r.name)}">${icon('trash-2')}</button></li>`).join('')}</ul>` : '<p>Nobody has registered yet.</p>',
+        <a href="tel:${esc(r.phone)}">${icon('phone')}${esc(r.phone)}</a>${r.adult ? '' : `<span>Under 18. Guardian: ${esc(r.guardian)}, <a href="tel:${esc(r.guardianPhone)}">${esc(r.guardianPhone)}</a></span>`}</div><button type="button" class="round" data-off="${i}" aria-label="Remove ${esc(r.name)}">${icon('trash-2')}</button></li>`).join('')}</ul>` : '<p>Nobody is on the list yet.</p>',
       run: () => {},
     });
     const f = form.form;
     f.querySelector('[data-csv]')?.addEventListener('click', () => {
       const rows = [['Team', 'Name', 'Village', 'Mobile', 'Under 18', 'Guardian', 'Guardian mobile', 'Registered'], ...regs.map(r => [r.team, r.name, r.village, r.phone, r.adult ? 'No' : 'Yes', r.guardian, r.guardianPhone, r.made])];
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' })); a.download = `${e.name.replace(/[^\p{L}\p{N}]+/gu, '-')}-registrations.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' })); a.download = `${e.name.replace(/[^\p{L}\p{N}]+/gu, '-')}-${e.date ? 'registrations' : 'interested'}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
     });
-    f.querySelectorAll('[data-off]').forEach(b => b.onclick = () => { const r = regs[b.dataset.off]; form.question('Remove this registration?', `${r.team || r.name} will lose their place.`, 'Remove', 'Go back', async () => { try { await api('unregister', { event: e.id, member: r.member }); regs = regs.filter(x => x !== r); draw(); load(); } catch (x) { toast(x.message); } }); });
+    f.querySelectorAll('[data-off]').forEach(b => b.onclick = () => { const r = regs[b.dataset.off]; form.question(e.date ? 'Remove this registration?' : 'Remove this person?', `${r.team || r.name} will ${e.date ? 'lose their place' : 'be taken off the list'}.`, 'Remove', 'Go back', async () => { try { await api('unregister', { event: e.id, member: r.member }); regs = regs.filter(x => x !== r); draw(); load(); } catch (x) { toast(x.message); } }); });
   };
   draw();
 }
@@ -136,18 +136,18 @@ const card = (kind, d) => {
   const line = kind === 'event' ? `${showWhen(d)}, ${d.place}` : kind === 'photo' ? [...new Set([...d.show, ...d.top.filter(x => x !== 'home')].map(placeName))].join(', ') : kind === 'programme' ? catName(d.cat) : kind === 'scheme' ? d.who : d.until ? `Until ${showDate(d.until)}` : 'Stays until you delete it';
   const marks = kind === 'event' ? badge(...(d.cancelled ? ['Cancelled', 'bad'] : past ? ['Finished', 'grey'] : d.hidden ? ['Hidden', 'grey'] : ['On the website', 'good'])) + badge(catName(d.cat)) : kind === 'photo' && d.top.includes('home') ? badge('Home slideshow', 'good') : kind === 'scheme' && d.home ? badge('Home slideshow', 'good') : kind === 'notice' ? badge(off ? 'Finished' : 'On the website', off ? 'grey' : 'good') : '';
   return `<li class="item k-${kind}"><button class="open" data-edit="${esc(d.id)}">${thumb(d, KINDS[kind].icon)}<span><strong>${esc(d.name)}</strong><span>${esc(line)}</span><span class="marks">${marks}</span></span>${icon('pencil', 'pen')}</button>
-    ${kind === 'event' && (d.open || d.taken) ? `<button class="count" data-people="${esc(d.id)}">${icon('users')}${d.taken}${d.places ? ` of ${d.places}` : ''} registered</button>` : ''}</li>`;
+    ${kind === 'event' && (d.open || d.taken) ? `<button class="count" data-people="${esc(d.id)}">${icon('users')}${d.taken}${d.places ? ` of ${d.places}` : ''} registered</button>` : kind === 'programme' && d.taken ? `<button class="count" data-people="${esc(d.id)}">${icon('users')}${d.taken} interested</button>` : ''}</li>`;
 };
 function draw() {
   const K = KINDS[tab], all = data.items[tab], q = find.toLowerCase();
   let list = all.filter(d => !q || `${d.name} ${d.about} ${catName(d.cat)}`.toLowerCase().includes(q));
   if (tab === 'event') { const old = d => (d.until || d.date) < data.today; list = [...list.filter(d => !old(d)).sort((a, b) => a.date.localeCompare(b.date)), ...list.filter(old).sort((a, b) => b.date.localeCompare(a.date))]; }
-  if (tab === 'programme') list = [...list].sort((a, b) => CATS.findIndex(c => c.id === a.cat) - CATS.findIndex(c => c.id === b.cat));
+  if (tab === 'programme') list = [...list].sort((a, b) => b.taken - a.taken || CATS.findIndex(c => c.id === a.cat) - CATS.findIndex(c => c.id === b.cat));
   const full = tab === 'photo' && all.length >= data.limit;
   app.innerHTML = `<header class="abar"><a href="./" class="who"><img src="assets/pedne-vikas-manch.webp" alt=""><span><strong>Website admin</strong>Pedne Vikas Manch</span></a>
       <div><a class="round" href="./" target="_blank" aria-label="Open the website">${icon('external-link')}</a>${me.google ? '' : `<button class="round" data-key aria-label="Change password">${icon('key-round')}</button>`}<button class="round" data-out aria-label="Sign out">${icon('log-out')}</button></div></header>
     <nav class="kinds" aria-label="What to manage">${Object.entries(KINDS).map(([k, v]) => `<button data-tab="${k}" ${k === tab ? 'aria-current="true"' : ''}>${icon(v.icon)}<span>${v.tab}</span></button>`).join('')}</nav>
-    <main><div class="title"><div><h1>${tab === 'notice' ? 'Announcements' : K.tab}</h1><p>${tab === 'photo' ? `${all.length} of ${data.limit} photos` : tab === 'event' ? `${all.filter(d => !d.hidden && !d.cancelled && (d.until || d.date) >= data.today).length} upcoming` : `${all.length} on the website`}</p></div>
+    <main><div class="title"><div><h1>${tab === 'notice' ? 'Announcements' : K.tab}</h1><p>${tab === 'photo' ? `${all.length} of ${data.limit} photos` : tab === 'event' ? `${all.filter(d => !d.hidden && !d.cancelled && (d.until || d.date) >= data.today).length} upcoming` : tab === 'programme' && all.some(d => d.taken) ? `${all.length} on the website. The most wanted come first.` : `${all.length} on the website`}</p></div>
       <button class="button add" data-add aria-label="${K.add}" ${full ? 'disabled' : ''}>${icon("plus")}<span>${K.add.split(" ")[0]}<i> ${K.add.split(" ").slice(1).join(" ")}</i></span></button></div>
     ${full ? '<p class="full">The gallery is full. Delete an old photo to add a new one.</p>' : ''}
     ${all.length > 8 ? `<label class="search"><span class="hide">Search</span><input type="search" placeholder="Search" value="${esc(find)}"></label>` : ''}
