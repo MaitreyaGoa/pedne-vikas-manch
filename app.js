@@ -1,7 +1,7 @@
 // Draws the pages. Addresses look like #youth, #youth-sports, #events, #event-abc, #schemes, #me and #about.
 // Content comes from the server; when it cannot be reached, the site shows the last copy or content.js.
-import { FOUNDER as P, MATERIAL, PHOTOS, PROGRAMMES, SCHEMES, SITE } from "./content.js?v=14";
-import { api, esc, icon, pop, popped, sheet, showDate, showTime, showWhen, toast } from "./ui.js?v=14";
+import { FOUNDER as P, INSIDE, MATERIAL, PHOTOS, PROGRAMMES, SCHEMES, SITE } from "./content.js?v=15";
+import { api, esc, icon, pop, popped, sheet, showDate, showTime, showWhen, toast } from "./ui.js?v=15";
 
 const view = document.getElementById("view"), go = icon("arrow-right", "go");
 const todayIn = () => new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
@@ -88,15 +88,22 @@ const details = a => {
 };
 const material = () => MATERIAL.length ? `<section class="block"><h2>Study material and tests</h2><div class="cards">${MATERIAL.map(m =>
   `<a class="event glass" href="${esc(m.link)}" target="_blank" rel="noopener"><span class="date">${icon("book-open")}</span><span class="what"><strong>${esc(m.name)}</strong><span>${esc(m.about)}</span></span>${icon("external-link")}</a>`).join("")}</div></section>` : "";
+/* A programme that a page of this website already answers opens that page; the rest are plain descriptions. */
+const row = a => {
+  const to = !a.link && INSIDE[a.id], there = to && (to === "schemes" ? data.schemes.length : data.schemes.some(s => "scheme-" + s.id === to));
+  const text = `<h3>${esc(a.name)}</h3><p>${esc(a.about)}</p>`;
+  return there ? `<li class="opens"><a href="#${esc(to)}"><div>${text}</div>${go}</a>${details(a)}</li>` : `<li>${text}${details(a)}</li>`;
+};
 const category = cat => {
   const { key, id: place } = cat, list = data.programmes.filter(p => p.cat === place), photo = cover(place), count = shown(place).length, events = data.events.filter(e => e.cat === place);
   const dated = events.length || list.some(a => a.when || a.where || a.contact);
   return `<div class="top${photo ? "" : " plain"}"><div class="lead"><a class="back" href="#${key}">${icon("arrow-left")}${esc(SITE[key].name)}</a>
-    <h1 tabindex="-1">${esc(cat.name)}</h1><p>${esc(cat.about)}${dated ? "" : " Dates and venues will be announced here."}</p></div>
+    <h1 tabindex="-1">${esc(cat.name)}</h1><p>${esc(cat.about)}${dated || place === "women-schemes" ? "" : " Dates and venues will be announced here."}</p></div>
     ${photo ? `<button class="cover" data-photo="${esc(photo.id)}" data-place="${place}">${pic(photo, true)}<span><strong>${esc(photo.name)}</strong>${esc(photo.about)}</span></button>` : ""}</div>
   ${eventList(events, "Coming up")}
-  ${list.length ? `<div class="panel glass"><ul>${list.map(a => `<li><h3>${esc(a.name)}</h3><p>${esc(a.about)}</p>${details(a)}</li>`).join("")}</ul></div>` : ""}
+  ${list.length ? `<div class="panel glass"><ul>${list.map(row).join("")}</ul></div>` : ""}
   ${place === "youth-education" ? material() : ""}
+  ${place === "women-schemes" ? `<section class="block"><h2>Schemes you can apply for</h2>${schemeCards()}</section>` : ""}
   ${count > 1 ? gallery(place, "From our events") : count ? credit : ""}
   <nav class="more" aria-label="More in ${esc(SITE[key].name)}">${SITE[key].categories.filter(c => c.id !== place.slice(key.length + 1))
     .map(c => `<a class="glass" href="#${key}-${c.id}">${esc(c.name)}</a>`).join("")}</nav>`;
@@ -124,7 +131,8 @@ const calendar = e => {
 
 /* ---------- schemes, account, about ---------- */
 const schemes = () => `<div class="lead"><h1 tabindex="-1">Benefit schemes</h1><p>Check the official page for the latest amounts, dates and rules.</p></div>
-  <div class="bento schemes">${data.schemes.map(s => `<article class="tile glass" id="scheme-${esc(s.id)}">${icon(s.icon)}<div><p class="tag">${esc(s.who)}</p><h2>${esc(s.name)}</h2><p>${esc(s.about)}</p>
+  ${schemeCards()}`;
+const schemeCards = () => `<div class="bento schemes">${data.schemes.map(s => `<article class="tile glass" id="scheme-${esc(s.id)}">${icon(s.icon)}<div><p class="tag">${esc(s.who)}</p><h2>${esc(s.name)}</h2><p>${esc(s.about)}</p>
     ${s.office ? `<p class="office">${esc(s.office)}</p>` : ""}${web(s.link) ? `<a class="button" href="${esc(s.link)}" target="_blank" rel="noopener" aria-label="Official page for ${esc(s.name)}">Official page</a>` : ""}</div></article>`).join("")}</div>`;
 const signInLink = to => `/api/auth/google?to=${encodeURIComponent(to)}`;
 const account = () => {

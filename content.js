@@ -190,6 +190,13 @@ export const CATS = Object.entries(SITE).flatMap(([key, s]) => s.categories.map(
 export const PROGRAMMES = Object.entries(SITE).flatMap(([key, s]) => s.categories.flatMap(c =>
   c.activities.map((a, i) => ({ id: `${key}-${c.id}-${i + 1}`, cat: `${key}-${c.id}`, order: i + 1, ...a }))));
 
+/* Programmes that open a page of this website: the programme's id, then the address after "#". */
+export const INSIDE = {
+  "women-schemes-1": "schemes", "youth-service-3": "schemes",
+  "youth-education-6": "scheme-bursary", "youth-jobs-4": "scheme-cm-rojgar-yojana",
+  "women-business-5": "scheme-cm-rojgar-yojana", "women-health-2": "scheme-matru-vandana",
+};
+
 export const PHOTOS = START_PHOTOS.map((p, i) => ({ id: p.photo, order: i + 1, name: p.name, about: p.about, photo: `assets/events/${p.photo}.jpg`, show: p.show, top: p.float || [], at: p.at }));
 
 /* Government schemes, checked against the official pages linked here on 24 December 2026.
