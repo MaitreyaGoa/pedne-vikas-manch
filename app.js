@@ -1,7 +1,7 @@
 // Draws the pages. Addresses look like #youth, #youth-sports, #events, #event-abc, #schemes, #me and #about.
 // Content comes from the server; when it cannot be reached, the site shows the last copy or content.js.
-import { FOUNDER as P, INSIDE, MATERIAL, PHOTOS, PROGRAMMES, SCHEMES, SITE } from "./content.js?v=16";
-import { api, esc, icon, pop, popped, sheet, showDate, showTime, showWhen, toast } from "./ui.js?v=16";
+import { FOUNDER as P, INSIDE, MATERIAL, PHOTOS, PROGRAMMES, SCHEMES, SITE } from "./content.js?v=17";
+import { api, esc, icon, pop, popped, sheet, showDate, showTime, showWhen, toast } from "./ui.js?v=17";
 
 const view = document.getElementById("view"), go = icon("arrow-right", "go");
 const todayIn = () => new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
@@ -90,12 +90,13 @@ const material = () => MATERIAL.length ? `<section class="block"><h2>Study mater
   `<a class="event glass" href="${esc(m.link)}" target="_blank" rel="noopener"><span class="date">${icon("book-open")}</span><span class="what"><strong>${esc(m.name)}</strong><span>${esc(m.about)}</span></span>${icon("external-link")}</a>`).join("")}</div></section>` : "";
 /* Every programme opens its own page, where people say they are interested. */
 const row = a => `<li><a href="#programme-${esc(a.id)}"><div><h3>${esc(a.name)}</h3><p>${esc(a.about)}</p>${mine(a) ? `<em class="yes">You are interested</em>` : ""}</div>${go}</a></li>`;
+// Without the server nobody can be added, so the "mine" parts stay hidden until it answers.
 const programmePage = a => {
   const c = catOf(a.cat), r = mine(a), to = INSIDE[a.id], fits = data.schemes.filter(s => to === "schemes" || "scheme-" + s.id === to);
-  const act = !live ? "" : r ? `<p class="state yes">${icon("check")}You are on the list. The office has your number.</p>` : me?.who === "admin" ? `<p class="state">Members see the “I'm interested” button here.</p>`
+  const about = details(a), act = r ? `<p class="state yes">${icon("check")}You are on the list. The office has your number.</p>` : me?.who === "admin" ? `<p class="state">Members see the “I'm interested” button here.</p>`
     : `<p class="ask-us">${a.when ? "Leave your details, and the office can tell you more." : "Dates are not fixed yet. Leave your details, and the office can contact you."}</p><button class="button large" data-register="${esc(a.id)}">I'm interested</button>`;
   return `<div class="top plain"><div class="lead"><a class="back" href="#${c ? c.id : "home"}">${icon("arrow-left")}${esc(c ? c.name : "Home")}</a><h1 tabindex="-1">${esc(a.name)}</h1><p>${esc(a.about)}</p></div></div>
-  <div class="panel glass ticket">${details(a)}${act}${r ? `<div class="tools"><button data-register="${esc(a.id)}">${icon("pencil")}Change details</button><button data-cancel="${esc(a.id)}">${icon("x")}Take me off the list</button></div>` : ""}</div>
+  <div class="panel glass ticket${about ? "" : " mine"}">${about}<div class="mine">${act}${r ? `<div class="tools"><button data-register="${esc(a.id)}">${icon("pencil")}Change details</button><button data-cancel="${esc(a.id)}">${icon("x")}Take me off the list</button></div>` : ""}</div></div>
   ${eventList(data.events.filter(e => e.cat === a.cat), "Coming up")}
   ${fits.length ? `<section class="block"><h2>${fits.length === 1 ? "A scheme that can help" : "Schemes you can apply for"}</h2>${schemeCards(fits)}</section>` : ""}`;
 };
