@@ -23,7 +23,14 @@ Study material and tests under Education: the `MATERIAL` list in `content.js`. P
 | `ADMIN_EMAILS` | Google addresses that are admins too, separated by commas |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | from step 2 |
 
-The tables are made on first use. If the admin password is lost, delete the row in the `staff` table: the first password works again.
+The tables are made on first use. 
+
+If the admin password is lost, make a long random key and run this in the database, then open `/admin.html#reset=<key>` and choose a new password. It works once, for a day.
+
+```sql
+insert into staff (name, salt, hash, at) values ('#reset', '', '<sha256 of the key, in hex>', (extract(epoch from now() + interval '1 day') * 1000)::bigint::text)
+on conflict (name) do update set hash = excluded.hash, at = excluded.at;
+```
 Without the server, the site still shows its pages from `content.js`, and hides sign-in and events.
 
 ## Trying it on a computer

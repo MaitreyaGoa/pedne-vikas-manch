@@ -143,6 +143,19 @@ const routes = {
     await env.db([['delete from tries where who = $1', [here]]]);
     return { session: { staff: name, pv: own ? own.at : '0' } };
   }],
+  // A one-time link made in the database (see README) lets the admin choose a new password without the old one.
+  'POST reset': ['open', async ({ env, body }) => {
+    const next = String(body.next || ''), salt = code(24), at = String(Date.now());
+    if (next.length < 10 || next.length > 200) throw new Refuse(400, 'Use at least 10 characters.');
+    if (next === env.admin.first) throw new Refuse(400, 'Choose a password different from the first one.');
+    const key = hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(body.key || '').slice(0, 200))));
+    const [[done]] = await env.db([
+      [`with used as (delete from staff where name = '#reset' and hash = $1 and at::bigint > $5::bigint returning name)
+        insert into staff (name, salt, hash, at) select $2, $3, $4, $5 from used on conflict (name) do update set salt = excluded.salt, hash = excluded.hash, at = excluded.at returning name`, [key, env.admin.name, salt, await hash(next, salt), at]]]);
+    if (!done) throw new Refuse(400, 'This link was already used or is too old. Ask for a new one.');
+    await env.db([[`delete from tries where who = $1 or starts_with(who, $1 || '|')`, [env.admin.name]]]);
+    return { name: env.admin.name, session: { staff: env.admin.name, pv: at } };
+  }],
   'POST password': ['admin-new', async ({ env, me, body }) => {
     if (me.google) throw new Refuse(400, 'You sign in with Google, so there is no password to change.');
     const next = String(body.next || ''), [[own]] = await env.db([['select salt, hash from staff where name = $1', [me.name]]]);

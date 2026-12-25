@@ -1,6 +1,6 @@
 // The admin screens: sign in, then add, change and delete what the website shows. The server checks everything again.
-import { CATS, SITE } from './content.js?v=11';
-import { api, esc, icon, sheet, showDate, showWhen, toast } from './ui.js?v=11';
+import { CATS, SITE } from './content.js?v=12';
+import { api, esc, icon, sheet, showDate, showWhen, toast } from './ui.js?v=12';
 
 const app = document.getElementById('app'), form = sheet(document.querySelector('.sheet'));
 let me, data, tab = 'event', find = '';
@@ -182,10 +182,17 @@ function gate(title, text, body, button, run, after = '') {
   };
 }
 async function start() {
+  const key = location.hash.startsWith('#reset=') && location.hash.slice(7);
+  if (key) return gate('Choose a new password', 'You will be signed in straight after.', newPass, 'Save and open admin', async f => {
+    if (f.elements.next.value !== f.elements.again.value) throw new Error('The two new passwords are not the same.');
+    const { name } = await api('reset', { key, next: f.elements.next.value });
+    history.replaceState(null, '', location.pathname); toast(`Saved. Your username is ${name}.`);
+  });
   try { me = await api('me'); } catch (e) { gate('Admin', esc(e.message), '', 'Try again', () => {}); return; }
   if (me.who !== 'admin') return gate('Admin', 'For the office team.', `<label>Username<input name="name" required autocomplete="username" autocapitalize="none"></label>${pass('Password', 'password', 'current-password')}`, 'Sign in',
     f => api('login', { name: f.elements.name.value, password: f.elements.password.value }), '<a class="plain" href="/api/auth/google?to=admin">Continue with Google</a>');
   if (me.mustSet) return gate('Choose your password', 'The first password works only once. Choose your own now.', newPass, 'Save and continue', setPass);
   await load().catch(e => gate('Admin', esc(e.message), '', 'Try again', () => {}));
 }
+addEventListener('hashchange', () => { if (location.hash.startsWith('#reset=')) location.reload(); });
 start();

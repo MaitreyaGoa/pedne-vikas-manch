@@ -112,3 +112,21 @@ test('five wrong passwords, counting the one above, lock that person out for a w
   const p = person(); for (let i = 0; i < 4; i++) assert.equal((await p.post('login', { name: 'admin', password: 'no' })).status, 401);
   assert.equal((await p.post('login', { name: 'admin', password: 'admin-own-password' })).status, 429);
 });
+test('a reset link works once, not when too old, and ends the lock', async () => {
+  const { createHash } = await import('node:crypto'), c = new pg.Client(process.env.DATABASE_URL); await c.connect();
+  const make = (key, ms) => c.query(`insert into staff (name, salt, hash, at) values ('#reset', '', $1, $2) on conflict (name) do update set hash = excluded.hash, at = excluded.at`, [createHash('sha256').update(key).digest('hex'), String(Date.now() + ms)]);
+  const p = person(), next = 'brand-new-password';
+  assert.equal((await p.post('reset', { key: '', next })).status, 400);
+  await make('old-key', -1000); assert.equal((await p.post('reset', { key: 'old-key', next })).status, 400);
+  await make('good-key', 60000);
+  assert.equal((await p.post('reset', { key: 'bad-key', next })).status, 400);
+  assert.equal((await p.post('reset', { key: 'good-key', next: 'short' })).status, 400);
+  assert.equal((await p.post('reset', { key: 'good-key', next })).name, 'admin');
+  assert.equal((await p.get('manage')).status, 200);
+  assert.equal((await admin.get('manage')).status, 401, 'the old sign-in ends');
+  assert.equal((await person().post('reset', { key: 'good-key', next })).status, 400);
+  assert.equal((await person().post('login', { name: 'admin', password: next })).status, 200);
+  await c.query(`delete from staff where name = 'admin'`); await make('k2', 60000);
+  assert.equal((await person().post('reset', { key: 'k2', next })).status, 200, 'also before a first own password');
+  await c.end();
+});
