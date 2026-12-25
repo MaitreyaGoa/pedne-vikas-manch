@@ -299,7 +299,12 @@ footer nav button { padding: 0; border: 0; background: none; color: inherit; fon
 .steps li { display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: 20px; background: #eef2fb; }
 .steps .icon { flex: none; width: 26px; height: 26px; color: var(--accent); }
 
+/* The office team's way in: small, in the bar on a computer and in the corner on a phone */
+.bar nav .staff { min-height: 36px; align-self: center; margin: 0 6px 0 8px; padding: 0 14px; border: 1px solid rgb(10 26 69 / .22); font-size: 14px; }
+.corner { display: none; }
+
 @media (max-width: 900px) {
+  .corner { position: absolute; z-index: 5; top: calc(10px + env(safe-area-inset-top)); right: 8px; display: grid; place-items: center; min-height: 44px; padding: 0 8px; color: #fff; font-size: 14px; font-weight: 600; }
   footer { margin-bottom: 104px; }
   .bar { position: relative; top: 0; justify-content: center; margin-top: calc(10px + env(safe-area-inset-top)); padding: 7px 24px; border-radius: 32px; width: fit-content; margin-inline: auto; }
   .bar nav { display: none; }

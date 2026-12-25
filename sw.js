@@ -1,6 +1,6 @@
 // Makes the website an app that opens without internet. Pages come from the internet first, and from the last saved copy when it is slow or missing.
 // Sign-in, registration, events and the admin screens always go to the server; app.js keeps its own last copy of the public list.
-const V = 'v=13', PAGES = 'pv-' + V, PHOTOS = 'pv-photos', FONTS = 'pv-fonts', PHOTO_LIMIT = 60;
+const V = 'v=14', PAGES = 'pv-' + V, PHOTOS = 'pv-photos', FONTS = 'pv-fonts', PHOTO_LIMIT = 60;
 const FILES = ['./', ...['styles.css', 'app.js', 'ui.js', 'icons.js', 'content.js', 'assets/favicon.png'].map(f => `${f}?${V}`),
   'assets/pedne-vikas-manch.webp', 'assets/sumitra-foundation.webp'];
 
